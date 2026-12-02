@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный кабинет Яны</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --sage: #2fa36b; --sage-d: #148a58; --ink: #2b3a33; --muted: #7d9186; --line: #e9f2e6;
+    --accent: #ff5f8f; --gold2: #ffb347;
+  }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    color: var(--ink); margin: 0; padding-bottom: 40px;
+    background:
+      radial-gradient(900px 480px at 88% -8%, rgba(255,179,71,.30), transparent 60%),
+      radial-gradient(760px 460px at -8% 26%, rgba(255,95,143,.20), transparent 60%),
+      radial-gradient(900px 620px at 50% 112%, rgba(56,196,255,.22), transparent 60%),
+      radial-gradient(500px 300px at 30% 60%, rgba(163,110,255,.12), transparent 60%),
+      linear-gradient(160deg, #fdf7ec 0%, #e1f6ea 45%, #fce9f2 100%);
+    background-attachment: fixed;
+  }
+
+  /* ---------- верхняя панель ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,.90);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 14px rgba(76,100,84,.13);
+  }
+  .topbar-inner {
+    max-width: 1080px; margin: 0 auto; padding: 10px 16px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; font-size: 16px; color: var(--sage-d); white-space: nowrap; }
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn {
+    border: none; cursor: pointer; font-size: 13.5px;
+    padding: 8px 15px; border-radius: 20px;
+    background: #f2f6f1; color: #4a5f52; transition: all .18s ease;
+  }
+  .nav-btn:hover { background: #e2ece1; transform: translateY(-1px); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, #8db698, #5f8a6e);
+    color: #fff; box-shadow: 0 4px 12px rgba(95,138,110,.35);
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 0; }
+
+  /* ---------- страницы ---------- */
+  .page { display: none; }
+  .page.active { display: block; animation: pop .3s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- карточки ---------- */
+  .card {
+    background: #fff; border-radius: 22px; overflow: hidden;
+    border: 1.5px solid rgba(47,163,107,.16);
+    box-shadow: 0 10px 26px rgba(46,124,88,.15); margin-bottom: 20px;
+  }
+  .card-head { color: #fff; padding: 18px 24px; }
+  .card-head h2 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  .card-head .head-sub { font-size: 13px; opacity: .95; margin-top: 4px; display: block; }
+  .card-body { padding: 20px 24px; }
+  .head-sage   { background: linear-gradient(135deg, #5fce8e 0%, #2fa36b 55%, #148a58 100%); }
+  .head-teal   { background: linear-gradient(135deg, #43d3b2 0%, #14b39a 55%, #0e9480 100%); }
+  .head-green   { background: linear-gradient(135deg, #b6ef6a 0%, #7ed23f 55%, #55b52a 100%); }
+  .head-gold   { background: linear-gradient(135deg, #ffdb61 0%, #ffab2e 55%, #f2860f 100%); }
+  .head-violet   { background: linear-gradient(135deg, #d8a0ff 0%, #a855f7 55%, #8b2fe0 100%); }
+  .head-blue   { background: linear-gradient(135deg, #6cc2ff 0%, #2f9bff 55%, #146fd8 100%); }
+  .head-coral   { background: linear-gradient(135deg, #ff9d96 0%, #ff6a5f 55%, #ef4136 100%); }
+
+  .hero {
+    background: linear-gradient(135deg, #cfe0c5 0%, #8fb496 45%, #6d9478 100%);
+    color: #fff; border-radius: 24px; text-align: center; padding: 30px 20px;
+    box-shadow: 0 8px 24px rgba(76,100,84,.20); margin-bottom: 18px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before, .hero::after {
+    content: ''; position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,.14);
+  }
+  .hero::before { width: 190px; height: 190px; right: -50px; top: -70px; }
+  .hero::after  { width: 120px; height: 120px; left: -40px; bottom: -60px; }
+  .hero h1 { font-size: 26px; margin: 0 0 4px; text-shadow: 0 1px 6px rgba(0,0,0,.12); position: relative; z-index: 1; }
+  .hero .subtitle { color: rgba(255,255,255,.95); font-size: 14px; margin: 0; position: relative; z-index: 1; }
+
+  .home-grid { display: grid; grid-template-columns: 0.95fr 1.15fr 1fr; gap: 16px; align-items: start; }
+  .home-grid .card { margin-bottom: 16px; }
+  @media (max-width: 1020px) {
+    .home-grid { grid-template-columns: 1fr 1fr; }
+    .home-col.mid { order: -1; grid-column: 1 / -1; }
+  }
+  @media (max-width: 660px) {
+    .home-grid { grid-template-columns: 1fr; }
+    .home-col.mid { order: 0; }
+  }
+
+  .sub-title {
+    font-size: 15px; color: #4a5f52; margin: 22px 0 10px;
+    padding-bottom: 6px; border-bottom: 2px solid var(--line);
+  }
+  .sub-title:first-child { margin-top: 0; }
+
+  .habit-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px;
+    background: #fbfdfb;
+  }
+  .habit-row.done { background: #eff6ed; border-color: #cfe0cd; }
+  .habit-row label { flex: 1; cursor: pointer; }
+  .habit-row.done label { text-decoration: line-through; color: #9aa89e; }
+  .sphere-tag { font-size: 12px; padding: 3px 9px; border-radius: 20px; color: #fff; white-space: nowrap; }
+  .del-btn { border: none; background: none; color: #b7c2ba; font-size: 17px; cursor: pointer; padding: 2px 6px; }
+  .del-btn:hover { color: #cf7070; }
+
+  .add-form { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .add-form input[type=text] {
+    flex: 1; min-width: 160px; padding: 9px 12px;
+    border: 1px solid #dde5dd; border-radius: 10px; font-size: 14px;
+  }
+  .add-form input[type=text]:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 3px rgba(124,154,134,.15); }
+  .add-form select { padding: 9px 8px; border: 1px solid #dde5dd; border-radius: 10px; font-size: 13px; }
+
+  .btn {
+    padding: 9px 16px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #2fa36b, #0fa08a); color: #fff; font-size: 14px; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(15,160,138,.30); transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 5px 14px rgba(15,160,138,.40); }
+  .btn.secondary { background: linear-gradient(135deg, #ffd166, #f2913d); color: #7a4408; box-shadow: 0 3px 10px rgba(242,145,61,.30); }
+  .btn.secondary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn.link { background: #f2f6f1; color: #4a5f52; font-size: 13px; padding: 7px 13px; border-radius: 18px; }
+  .btn.link:hover { background: #e2ece1; }
+
+  .progress-track { background: #e6ede4; border-radius: 10px; height: 12px; margin: 10px 0 6px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, #8db698, #4e8f68); height: 100%; transition: width .3s; border-radius: 10px; }
+
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { border-radius: 16px; padding: 12px 8px; text-align: center; border: 1px solid rgba(0,0,0,.04); }
+  .kpi .num { font-size: 22px; font-weight: 800; }
+  .kpi .lbl { font-size: 11.5px; color: #6b7a70; margin-top: 3px; }
+  .kpi.k1 { background: linear-gradient(135deg,#fdeae7,#fbd6d0); } .kpi.k1 .num { color: #d9645c; }
+  .kpi.k2 { background: linear-gradient(135deg,#fdf3d8,#f8e3a8); } .kpi.k2 .num { color: #d19a2a; }
+  .kpi.k3 { background: linear-gradient(135deg,#e2f4ee,#cdeade); } .kpi.k3 .num { color: #2e8b74; }
+  .kpi.k4 { background: linear-gradient(135deg,#ece4f8,#ddd0f2); } .kpi.k4 .num { color: #8a5fc9; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat-box { border-radius: 16px; padding: 18px 12px; text-align: center; border: 1px solid rgba(0,0,0,.04); }
+  .stat-box .num { font-size: 27px; font-weight: 800; }
+  .stat-box .lbl { font-size: 12px; color: #6b7a70; margin-top: 3px; }
+  .stat-box.c1 { background: linear-gradient(135deg,#fdeae7,#fbd6d0); } .stat-box.c1 .num { color: #d9645c; }
+  .stat-box.c2 { background: linear-gradient(135deg,#fdf3d8,#f8e3a8); } .stat-box.c2 .num { color: #d19a2a; }
+  .stat-box.c3 { background: linear-gradient(135deg,#e2f4ee,#cdeade); } .stat-box.c3 .num { color: #2e8b74; }
+  .stat-box.c4 { background: linear-gradient(135deg,#ece4f8,#ddd0f2); } .stat-box.c4 .num { color: #8a5fc9; }
+
+  .cal-head { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .cal-head button { border: none; background: #e6ede4; border-radius: 8px; width: 34px; height: 30px; font-size: 16px; cursor: pointer; color: #4a5f52; }
+  .cal-head button:hover { background: #d5e0d2; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-dow { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; font-weight: 600; }
+  .cal-cell {
+    text-align: center; padding: 9px 0; border-radius: 9px; font-size: 14px;
+    cursor: pointer; background: #f5f8f4; border: 2px solid transparent; transition: transform .12s;
+  }
+  .cal-cell:hover { transform: scale(1.07); }
+  .cal-cell.empty { background: transparent; cursor: default; }
+  .cal-cell.empty:hover { transform: none; }
+  .cal-cell.full { background: linear-gradient(135deg, #7fb98d, #4e8f68); color: #fff; font-weight: 600; }
+  .cal-cell.good { background: #cfe6c9; color: #4a6a52; }
+  .cal-cell.some { background: #fbe9c3; color: #8a6a1f; }
+  .cal-cell.none { background: #f2f0ed; color: #b0bcb3; }
+  .cal-cell.today { border-color: var(--sage-d); font-weight: 700; }
+  .cal-cell.selected { border-color: #3fa796; box-shadow: 0 0 0 3px rgba(63,167,150,.18); }
+
+  .wheel-wrap { text-align: center; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .note.ok { color: #6b8a77; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .look-back { background: #f0f5ee; border: 1px solid #cfe0cd; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
+  .look-back a { color: #4d7fc0; }
+
+  .day-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .day-tab {
+    border: 1px solid var(--line); background: #fafcf9; border-radius: 12px;
+    padding: 7px 12px; font-size: 13px; cursor: pointer; color: #4a5f52;
+  }
+  .day-tab:hover { background: #eef3ec; }
+  .day-tab.active { background: linear-gradient(135deg, #8db698, #5f8a6e); color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(95,138,110,.30); }
+  .day-tab .badge {
+    display: inline-block; margin-left: 6px; background: rgba(124,154,134,.25);
+    border-radius: 10px; padding: 0 6px; font-size: 11px;
+  }
+  .day-tab.active .badge { background: rgba(255,255,255,.30); }
+  .day-tab.today { border-color: var(--sage); }
+
+  .task-row {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+    border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: #fafcf9;
+  }
+  .task-row input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: #3fa796; }
+  .task-row .task-text { flex: 1; cursor: pointer; }
+  .task-row.done { background: #f2f6f0; }
+  .task-row.done .task-text { text-decoration: line-through; color: #9aa89e; }
+  .carry-from { font-size: 11px; color: #8a9a90; white-space: nowrap; }
+
+  .carry-row {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border: 1px dashed #c2d4c3; border-radius: 12px; margin-bottom: 8px;
+    background: #f7faf6; font-size: 14px; flex-wrap: wrap;
+  }
+  .carry-date { color: #6b8a77; font-size: 12px; white-space: nowrap; }
+  .carry-text { flex: 1; min-width: 120px; }
+  .mini-btn {
+    border: none; background: linear-gradient(135deg, #8db698, #6b8a77); color: #fff; border-radius: 9px;
+    padding: 6px 10px; font-size: 12px; cursor: pointer; white-space: nowrap;
+  }
+  .mini-btn:hover { filter: brightness(1.08); }
+  .mini-btn.ghost { background: #fff; color: #4a5f52; border: 1px solid #dde5dd; }
+
+  .trk-scroll { overflow-x: auto; padding-bottom: 4px; }
+  table.trk { border-collapse: separate; border-spacing: 3px; }
+  .trk-name { text-align: left; font-size: 13px; padding: 2px 10px 2px 6px; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+  .trk-day { font-size: 10px; color: var(--muted); font-weight: 600; text-align: center; width: 26px; }
+  .trk-day .trk-dow { font-weight: 400; font-size: 9px; color: #b0bcb3; }
+  .trk-day.today { color: var(--sage-d); }
+  .trk-cell { width: 24px; height: 24px; border-radius: 7px; background: #f0f3ef; cursor: pointer; margin: auto; transition: transform .12s; }
+  .trk-cell:hover { transform: scale(1.15); }
+  .trk-cell.on:hover { filter: brightness(1.1); transform: scale(1.15); }
+  .trk-cell.fut { opacity: .4; cursor: default; background: repeating-linear-gradient(45deg, #f0f3ef, #f0f3ef 4px, #e8ece7 4px, #e8ece7 8px); }
+  .trk-cell.fut:hover { transform: none; }
+  .trk-cell.today { outline: 2px solid var(--sage-d); outline-offset: -2px; }
+  .trk-pct { font-size: 12px; font-weight: 700; padding-left: 6px; white-space: nowrap; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #4a5f52; background: #f4f8f3; border-radius: 20px; padding: 4px 11px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+
+  /* ---------- приветствие ---------- */
+  .hero .greet { font-size: 18px; color: rgba(255,255,255,.92); margin: 0 0 6px; position: relative; z-index: 1; }
+
+  /* ---------- самочувствие ---------- */
+  .wb-block { margin-bottom: 4px; }
+  .wb-label { font-size: 13px; font-weight: 700; color: #4a5f52; margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
+  .wb-emoji { font-size: 18px; }
+  .wb-scale { display: flex; gap: 4px; flex-wrap: wrap; }
+  .wb-btn { width: 29px; height: 29px; border-radius: 50%; border: none; cursor: pointer; font-size: 12px; font-weight: 700; background: #eef2ec; color: #6b7a70; transition: transform .12s; }
+  .wb-btn:hover { transform: scale(1.12); }
+  .wb-btn.on { box-shadow: 0 2px 8px rgba(0,0,0,.18); transform: scale(1.1); color: #fff; }
+  .wb-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- шаги ---------- */
+  .steps-flex { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .steps-ring { width: 132px; height: 132px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .steps-ring-in { width: 102px; height: 102px; background: #fff; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
+  .steps-ring-in .num { font-size: 19px; font-weight: 800; }
+  .steps-ring-in .lbl { font-size: 10.5px; color: #6b7a70; margin-top: 2px; }
+  .steps-bars { display: flex; align-items: flex-end; gap: 8px; height: 96px; margin-top: 14px; padding: 0 2px; }
+  .sbar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; min-width: 0; }
+  .sbar-col.sel .sbar-track { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+  .sbar-col:hover .sbar-track { filter: brightness(1.05); }
+  .sbar-col.sel .sbar-day { color: var(--accent); font-weight: 700; }
+  .sbar-track { width: 100%; max-width: 46px; height: calc(100% - 18px); background: #f0f3ef; border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+  .sbar-fill { width: 100%; border-radius: 8px 8px 0 0; transition: height .4s; min-height: 3px; }
+  .sbar-day { font-size: 10.5px; color: var(--muted); }
+
+  /* ---------- цикл ---------- */
+  .head-rose { background: linear-gradient(135deg, #f2a4c0 0%, #d66a8c 55%, #b9496f 100%); }
+  .cycle-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cycle-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: #6b7a70; flex: 1; min-width: 160px; }
+  .cycle-form input { padding: 8px 10px; border: 1px solid #dde5dd; border-radius: 10px; font-size: 14px; color: var(--ink); }
+  .cycle-form input:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 3px rgba(124,154,134,.15); }
+  .phase-banner { border-radius: 16px; padding: 16px 18px; color: #fff; margin: 6px 0 12px; box-shadow: 0 4px 14px rgba(76,100,84,.15); }
+  .phase-banner h3 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .phase-banner .ph-sub { font-size: 13px; opacity: .95; }
+  .phase-banner .ph-bar { height: 8px; background: rgba(255,255,255,.3); border-radius: 6px; margin-top: 12px; overflow: hidden; }
+  .phase-banner .ph-bar div { height: 100%; background: #fff; border-radius: 6px; transition: width .4s; }
+  .ph-m { background: linear-gradient(135deg, #f2a4c0, #c05a80); }
+  .ph-f { background: linear-gradient(135deg, #8fce7f, #4e9e5f); }
+  .ph-o { background: linear-gradient(135deg, #f8c96a, #ef9a3d); }
+  .ph-l { background: linear-gradient(135deg, #c6a5ec, #9a6fd0); }
+  .rec-list { margin: 4px 0 4px; padding: 0; list-style: none; }
+  .rec-list li { padding: 8px 12px 8px 30px; position: relative; background: #fafcf9; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; font-size: 13.5px; }
+  .rec-list li::before { content: '•'; position: absolute; left: 13px; color: var(--sage); font-weight: 700; }
+  .cyc-tl { margin: 16px 0 4px; }
+  .cyc-tl-bar { display: flex; height: 18px; border-radius: 10px; overflow: visible; position: relative; }
+  .cyc-tl-bar span { display: block; height: 100%; }
+  .cyc-tl-bar > span:first-child { border-radius: 10px 0 0 10px; }
+  .cyc-tl-bar > span:last-child { border-radius: 0 10px 10px 0; }
+  .cyc-marker { position: absolute; top: -5px; width: 3px; height: 28px; background: var(--ink); border-radius: 3px; box-shadow: 0 0 0 3px rgba(255,255,255,.7); }
+  .cyc-tl-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .cyc-next { margin-top: 12px; font-size: 14px; }
+  .mini-phase { font-size: 14.5px; margin-bottom: 8px; }
+  .cal-cell.cyc { box-shadow: inset 0 -4px 0 0 rgba(214,106,140,.55); }
+
+
+  /* ---------- v5: уровень, достижения, новые разделы ---------- */
+  .lvl-line { margin-top: 12px; }
+  .lvl-badge, .lvl-pts { display:inline-block; background:rgba(255,255,255,.82); padding:6px 14px; border-radius:20px; font-weight:700; font-size:13.5px; color:#3f5347; box-shadow:0 2px 8px rgba(76,100,84,.15); }
+  .lvl-pts { margin-left:8px; color:#8a6d1f; }
+  .lvl-bar { height:8px; background:rgba(255,255,255,.55); border-radius:6px; margin-top:8px; max-width:440px; overflow:hidden; }
+  .lvl-fill { height:100%; background:linear-gradient(90deg,#f2c14e,#e8963a); border-radius:6px; transition:width .4s; }
+  .lvl-hint { font-size:12px; color:rgba(255,255,255,.92); margin-top:5px; }
+  #lvlCard .lvl-badge, #lvlCard .lvl-pts { background:#f4f8f2; box-shadow:none; }
+  #lvlCard .lvl-bar { background:#eef3ec; } #lvlCard .lvl-hint { color:#7d8d83; }
+  .quote { font-style:italic; color:#42543f; background:rgba(255,255,255,.65); border-left:4px solid #8db698; padding:10px 14px; border-radius:12px; font-size:14px; }
+  .focus-row { display:flex; gap:10px; align-items:center; margin-top:12px; font-weight:600; }
+  .strike { text-decoration:line-through; opacity:.6; }
+  .ok-note { font-size:13.5px; color:#3f7d4e; font-weight:600; }
+  .ach-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:10px; margin-top:12px; }
+  .ach { background:#f4f8f2; border-radius:16px; padding:12px 8px; text-align:center; border:2px solid #dcead9; }
+  .ach-ic { font-size:26px; }
+  .ach b { display:block; font-size:13px; margin-top:4px; }
+  .ach small { display:block; font-size:11px; color:#7d8d83; margin-top:2px; }
+  .ach.locked { opacity:.45; filter:grayscale(1); border-style:dashed; }
+  .add-form select { flex:1; min-width:130px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; color:#33413a; background:#fff; }
+  .learned-ta { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; font-family:inherit; color:#33413a; min-height:64px; resize:vertical; background:#fff; }
+  .bar-row { display:flex; align-items:center; gap:10px; margin:7px 0; }
+  .bar-lbl { width:120px; font-size:13px; color:#4a5f52; flex-shrink:0; }
+  .bar-track { flex:1; height:10px; background:#eef3ec; border-radius:6px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:6px; transition:width .3s; }
+  .bar-val { font-size:12.5px; color:#6b7a70; min-width:70px; text-align:right; }
+  .growth-row { background:#fafcf9; border-radius:16px; padding:12px 14px; margin:10px 0; }
+  .growth-row.done { opacity:.78; }
+  .growth-title { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .growth-btns { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; align-items:center; }
+  .gt { background:#3fa796; }
+  .done-tag { background:#7fc06e; }
+  .learn-row { display:flex; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px; align-items:baseline; }
+  .learn-date { color:#8a9a90; font-size:12px; flex-shrink:0; }
+  .goal-card { background:#fafcf9; border-radius:16px; padding:14px 16px; margin:12px 0; }
+  .gsteps { margin:6px 0 4px; }
+  .task-row label.done { text-decoration:line-through; opacity:.55; }
+  .empty { color:#8a9a90; font-size:14px; background:#fafcf9; border:1px dashed var(--line); border-radius:14px; padding:16px; text-align:center; }
+  .month-nav { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .mood-chart { display:flex; align-items:flex-end; gap:4px; height:96px; margin-top:6px; padding:0 2px; overflow-x:auto; }
+  .mood-col { flex:1; min-width:15px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .mood-pair { display:flex; align-items:flex-end; gap:2px; height:76px; }
+  .mood-fill { width:7px; border-radius:4px 4px 0 0; }
+  .mood-fill.e { background:#8db698; }
+  .mood-fill.m { background:#e8b73a; }
+  .mood-fill.empty-b { background:#eef3ec; height:4px; }
+  .mood-day { font-size:10px; color:#8a9a90; }
+  .kg-row { display:flex; align-items:baseline; gap:10px; padding:7px 0; border-top:1px solid var(--line); font-size:14px; }
+  .kg-date { color:#8a9a90; font-size:12px; }
+  .kg-delta.up { color:#e05d5d; font-size:12.5px; font-weight:600; }
+  .kg-delta.down { color:#3f7d4e; font-size:12.5px; font-weight:600; }
+  .hol-banner { background:linear-gradient(135deg,#fdeeda,#fbdfe8); border:1px solid #f3d9c4; border-radius:18px; padding:12px 18px; margin-bottom:14px; font-weight:600; }
+  .exp-row { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--line); font-size:13.5px; align-items:center; }
+  .exp-cat { font-size:11.5px; padding:3px 10px; border-radius:12px; color:#fff; white-space:nowrap; }
+  .grat-input { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:8px; background:#fff; color:#33413a; }
+  .money-mini { display:flex; justify-content:space-between; padding:7px 0; font-size:14px; border-top:1px solid var(--line); }
+  .money-mini:first-child { border-top:none; }
+  .money-mini b { color:#4a5f52; }
+  .grat-input:focus, .learned-ta:focus { outline:2px solid #a9c9b1; }
+
+  @media print { .topbar, .toolbar, .del-btn, .add-form, .btn.link { display: none !important; } }
+
+  /* ==========================================================
+     СТИЛЬ «ПАСТЕЛЬНЫЙ ДНЕВНИК» — переопределение оформления.
+     Структура, классы и логика прежние.
+     ========================================================== */
+  :root{
+    --ink:#2f2b3a; --muted:#8d8798; --line:#ece7f2;
+    --rose:#c66a8f; --violet:#6a55c9; --sage:#9fb8a4; --sage-d:#7d9687;
+  }
+  body{
+    font-family:'Manrope','Segoe UI',Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(720px 430px at 10% -8%, rgba(247,205,222,.50), transparent 62%),
+      radial-gradient(820px 500px at 90% 2%, rgba(214,193,247,.46), transparent 64%),
+      radial-gradient(900px 540px at 48% 110%, rgba(196,231,214,.50), transparent 62%),
+      radial-gradient(620px 400px at 94% 66%, rgba(252,224,199,.40), transparent 60%),
+      linear-gradient(150deg,#fdfbff 0%,#f7f5fc 55%,#f3f8f4 100%);
+    background-attachment:fixed;
+  }
+  h1,h2,h3,.brand,.card-head h2,.hero h1,.hero .greet,.stat-box .num,.kpi .num,.quote,.phase-banner h3{
+    font-family:'Playfair Display',Georgia,'Times New Roman',serif;
+  }
+
+  /* верхняя панель */
+  .topbar{background:rgba(255,255,255,.74);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(47,43,58,.07);}
+  .brand{font-style:italic;font-weight:600;font-size:20px;color:var(--ink);}
+  .nav-btn{background:#f3f1f8;color:#5f5a6e;border-radius:999px;padding:8px 16px;font-weight:600;}
+  .nav-btn:hover{background:#eae6f5;transform:none;}
+  .nav-btn.active{background:#2f2b3a;color:#fff;box-shadow:0 6px 16px rgba(47,43,58,.22);}
+
+  /* карточки */
+  .card{border-radius:26px;box-shadow:0 10px 30px rgba(167,150,190,.15);border:1px solid rgba(255,255,255,.8);}
+  .card-head{color:var(--ink);padding:22px 26px 18px;}
+  .card-head h2{font-size:26px;font-weight:700;}
+  .card-head .head-sub{font-style:italic;font-size:14.5px;color:var(--rose);opacity:1;}
+  .head-sage  {background:linear-gradient(120deg,#eef5ee,#ddebdf 65%,#d3e6d8);}
+  .head-teal  {background:linear-gradient(120deg,#e8f6f2,#d5eee7 65%,#c9e8df);}
+  .head-green {background:linear-gradient(120deg,#f1f8e7,#e2f0d5 65%,#d8ebc9);}
+  .head-gold  {background:linear-gradient(120deg,#fdf5df,#f8e9c1 65%,#f4e0ae);}
+  .head-violet{background:linear-gradient(120deg,#f2edfc,#e5daf8 65%,#dbccf5);}
+  .head-blue  {background:linear-gradient(120deg,#ebf2fb,#dbe7f8 65%,#cfdef5);}
+  .head-coral {background:linear-gradient(120deg,#fdedeb,#fcded9 65%,#f9d2cb);}
+  .head-rose  {background:linear-gradient(120deg,#fdeff5,#f9dfee 65%,#f5d0e6);}
+
+  /* герой */
+  .hero{background:linear-gradient(120deg,#fdeef4 0%,#efe9fb 45%,#e3f2ec 100%);color:var(--ink);
+    border-radius:28px;box-shadow:0 12px 32px rgba(167,150,190,.18);}
+  .hero::before,.hero::after{background:rgba(255,255,255,.5);}
+  .hero h1{color:var(--ink);text-shadow:none;font-size:30px;}
+  .hero .greet{color:var(--rose);font-style:italic;font-size:19px;}
+  .hero .subtitle{color:#8d8798;text-transform:uppercase;letter-spacing:2.4px;font-size:11.5px;font-weight:700;}
+
+  /* кнопки */
+  .btn{background:#2f2b3a;color:#fff;border-radius:999px;padding:10px 20px;font-weight:600;font-family:inherit;transition:all .18s;}
+  .btn:hover{background:#443d55;filter:none;}
+  .btn.secondary{background:#efeafc;color:var(--violet);}
+  .btn.secondary:hover{background:#e3d9f8;}
+  .btn.link{background:#f3f1f8;color:#5f5a6e;}
+  .btn.link:hover{background:#eae6f5;}
+  .mini-btn{background:#2f2b3a;color:#fff;border-radius:999px;padding:7px 14px;}
+  .mini-btn:hover{filter:none;background:#443d55;}
+  .mini-btn.ghost{background:#fff;color:#5f5a6e;border:1px solid #e7e2f0;}
+  .gt{background:var(--violet);}
+  .done-tag{background:#4f8f6d;}
+
+  /* поля ввода */
+  .add-form input[type=text],.add-form select,.cycle-form input,.grat-input,.learned-ta{
+    border-radius:999px;border:1px solid #e7e2f0;background:#fff;padding:11px 16px;
+  }
+  .add-form select{border-radius:16px;}
+  .grat-input,.learned-ta{border-radius:16px;}
+  .add-form input[type=text]:focus,.cycle-form input:focus{outline:none;border-color:#c9b8f2;box-shadow:0 0 0 3px rgba(122,92,240,.12);}
+  .grat-input:focus,.learned-ta:focus{outline:2px solid #c9b8f2;box-shadow:none;}
+  .add-form select:focus{outline:none;border-color:#c9b8f2;box-shadow:0 0 0 3px rgba(122,92,240,.12);}
+
+  /* подзаголовки-ярлыки: капс с разрядкой */
+  .sub-title{font-family:'Manrope','Segoe UI',sans-serif;font-size:12px;text-transform:uppercase;
+    letter-spacing:1.8px;color:#9a93a8;font-weight:700;border-bottom:1px solid var(--line);}
+
+  /* прогресс */
+  .progress-track{background:#f1eef7;border-radius:999px;}
+  .progress-fill{background:linear-gradient(90deg,#e9b7cf,#b79ae0 55%,#9fd6c0);border-radius:999px;}
+
+  /* плитки-показатели */
+  .kpi,.stat-box{border:none;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(47,43,58,.04);}
+  .kpi.k1{background:linear-gradient(135deg,#fdeef2,#fbdde6);} .kpi.k1 .num{color:var(--rose);}
+  .kpi.k2{background:linear-gradient(135deg,#fdf4dc,#f9e7b9);} .kpi.k2 .num{color:#b98a2a;}
+  .kpi.k3{background:linear-gradient(135deg,#e6f6ee,#d3ecdf);} .kpi.k3 .num{color:#4f8f6d;}
+  .kpi.k4{background:linear-gradient(135deg,#f0eafb,#e2d7f6);} .kpi.k4 .num{color:#8a5fc9;}
+  .stat-box.c1{background:linear-gradient(135deg,#fdeef2,#fbdde6);} .stat-box.c1 .num{color:var(--rose);}
+  .stat-box.c2{background:linear-gradient(135deg,#fdf4dc,#f9e7b9);} .stat-box.c2 .num{color:#b98a2a;}
+  .stat-box.c3{background:linear-gradient(135deg,#e6f6ee,#d3ecdf);} .stat-box.c3 .num{color:#4f8f6d;}
+  .stat-box.c4{background:linear-gradient(135deg,#f0eafb,#e2d7f6);} .stat-box.c4 .num{color:#8a5fc9;}
+  .kpi .lbl,.stat-box .lbl{color:#8d8798;}
+
+  /* календарь */
+  .cal-head button{background:#f3f1f8;border-radius:10px;color:#5f5a6e;}
+  .cal-head button:hover{background:#eae6f5;}
+  .cal-cell{background:#f6f4fa;border-radius:10px;}
+  .cal-cell.full{background:linear-gradient(135deg,#a8c9b2,#7d9687);color:#fff;}
+  .cal-cell.good{background:#d8ecdd;color:#4f8f6d;}
+  .cal-cell.some{background:#fbedd3;color:#a2791f;}
+  .cal-cell.none{background:#f2f0f5;color:#b3adc0;}
+  .cal-cell.today{border-color:#2f2b3a;}
+  .cal-cell.selected{border-color:var(--rose);box-shadow:0 0 0 3px rgba(198,106,143,.18);}
+
+  /* списки и строки */
+  .habit-row,.task-row,.rec-list li,.carry-row,.growth-row,.goal-card,.empty{background:#fbfaff;}
+  .carry-row{border-color:#ddd5ea;}
+  .empty{border-color:#ddd5ea;color:#8d8798;}
+  .look-back{background:#f6f4fa;border-color:#e7e2f0;}
+  .look-back a{color:var(--violet);}
+  .chip{background:#f6f4fa;color:#5f5a6e;}
+  .day-tab{background:#faf9fc;border-color:var(--line);border-radius:999px;}
+  .day-tab:hover{background:#f1eef7;}
+  .day-tab.active{background:#2f2b3a;color:#fff;box-shadow:0 5px 14px rgba(47,43,58,.2);}
+  .day-tab.today{border-color:#c9b8f2;}
+  .day-tab .badge{background:rgba(106,85,201,.18);}
+  .day-tab.active .badge{background:rgba(255,255,255,.3);}
+
+  /* трекер */
+  .trk-cell{background:#f3f1f8;border-radius:8px;}
+  .trk-cell.fut{background:repeating-linear-gradient(45deg,#f3f1f8,#f3f1f8 4px,#eae6f5 4px,#eae6f5 8px);}
+  .trk-day{color:#8d8798;} .trk-day .trk-dow{color:#c0bacb;}
+  .trk-day.today{color:var(--ink);}
+  .wb-btn{background:#f3f1f8;color:#6b6577;}
+  .sbar-track{background:#f3f1f8;}
+  .mood-fill.e{background:#8fc7a6;} .mood-fill.m{background:#e9c46a;} .mood-fill.empty-b{background:#f1eef7;}
+
+  /* фокус дня и уровень */
+  .quote{background:#fdf6f9;border-left:4px solid #d98caf;color:#5a4a5e;font-size:15px;border-radius:14px;padding:12px 16px;}
+  .lvl-badge,.lvl-pts{background:rgba(255,255,255,.85);color:#4a3a52;box-shadow:0 2px 10px rgba(167,150,190,.2);}
+  .lvl-pts{color:#a2791f;}
+  .lvl-bar{background:rgba(255,255,255,.7);}
+  .lvl-fill{background:linear-gradient(90deg,#e9b7cf,#b79ae0 60%,#f2c14e);}
+  .lvl-hint{color:#7a7288;}
+  #lvlCard .lvl-badge,#lvlCard .lvl-pts{background:#f6f4fa;box-shadow:none;}
+  #lvlCard .lvl-bar{background:#f1eef7;} #lvlCard .lvl-hint{color:#8d8798;}
+  .ach{background:#faf9fc;border-color:#ece7f2;}
+  .ach small{color:#8d8798;}
+
+  /* цикл: пастельные фазы */
+  .phase-banner{color:#4a3a52;box-shadow:0 8px 22px rgba(167,150,190,.2);}
+  .phase-banner .ph-bar{background:rgba(255,255,255,.6);}
+  .phase-banner .ph-bar div{background:rgba(47,43,58,.55);}
+  .ph-m{background:linear-gradient(120deg,#f9d3e0,#efadc4);}
+  .ph-f{background:linear-gradient(120deg,#dcf0d0,#b6ddaa);}
+  .ph-o{background:linear-gradient(120deg,#fdeac2,#f6cf85);}
+  .ph-l{background:linear-gradient(120deg,#e7daf7,#cbb0ec);}
+  .cyc-marker{background:var(--ink);box-shadow:0 0 0 3px rgba(255,255,255,.85);}
+  .cal-cell.cyc{box-shadow:inset 0 -4px 0 0 rgba(214,106,140,.45);}
+
+  /* достижения, копилка, финансы */
+  .exp-cat{border-radius:999px;}
+  .sphere-tag{border-radius:999px;}
+  .kg-delta.up{color:#c66a8f;} .kg-delta.down{color:#4f8f6d;}
+  .hol-banner{background:linear-gradient(120deg,#fdeee0,#fbdfe9);border-color:#f4dccb;}
+  .ok-note{color:#4f8f6d;}
+  .note{color:#8d8798;}
+  .money-mini b{color:var(--ink);}
+  .del-btn{color:#c0bacb;}
+  .del-btn:hover{color:var(--rose);}
+  .wb-label{color:var(--ink);}
+  .steps-ring-in{box-shadow:inset 0 0 0 1px rgba(47,43,58,.06);}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#ddd5ea;border-radius:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+</style>
+<style>
+  /* ---------- v8: раскладка главной ---------- */
+  .home-grid { grid-template-columns: 236px 1.25fr 1fr; }
+  .home-col.side .card { position: sticky; top: 86px; margin-bottom: 0; }
+  .side-menu { display: flex; flex-direction: column; gap: 6px; }
+  .side-menu .nav-btn { text-align: left; width: 100%; border: none; cursor: pointer; font-family: inherit; font-size: 13.5px; }
+
+  /* компактный календарь с круглыми клетками */
+  #homeCal .cal-head { gap: 10px; margin-bottom: 8px; }
+  #homeCal .cal-head b { font-size: 15px; }
+  #homeCal .cal-head button { width: 28px; height: 26px; font-size: 14px; }
+  #homeCal .cal-grid { gap: 4px; }
+  #homeCal .cal-dow { font-size: 10px; padding: 2px 0; }
+  #homeCal .cal-cell {
+    border-radius: 50%; aspect-ratio: 1 / 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; font-size: 11.5px;
+  }
+  #homeCal .cal-cell.today {
+    background: linear-gradient(135deg, #f8c9dd, #ef9fc0);
+    color: #fff; border-color: #e87ba8; font-weight: 800;
+    box-shadow: 0 0 0 3px rgba(232,123,168,.16);
+  }
+  #homeCal .cal-cell.full { color: #fff; }
+
+  /* шаги — компактный виджет */
+  .home-col.right .steps-ring { width: 104px; height: 104px; }
+  .home-col.right .steps-ring-in { width: 80px; height: 80px; }
+  .home-col.right .steps-ring-in .num { font-size: 15px; }
+  .home-col.right .steps-ring-in .lbl { font-size: 9.5px; }
+  .home-col.right .steps-bars { height: 64px; margin-top: 12px; }
+  .home-col.right .sbar-track { max-width: 34px; }
+
+  /* задачи на день */
+  #homeTasksList .task-row { background: #fdfcff; }
+
+  @media (max-width: 1020px) {
+    .home-grid { grid-template-columns: 1fr 1fr; }
+    .home-col.side { display: none; }
+    .home-col.mid { grid-column: 1 / -1; order: -1; }
+  }
+  @media (max-width: 660px) {
+    .home-grid { grid-template-columns: 1fr; }
+    .home-col.mid { order: 0; }
+  }
+</style>
+<style id="paperOverride">
+:root{
+  --ink:#39433a; --muted:#8f8a7d; --line:#e7dfcc;
+  --rose:#c76f92; --violet:#5f7a63; --sage:#a8bfa0; --sage-d:#51705b;
+  --paper:#f3eee2; --card:#fdfbf5;
+}
+body{
+  background:
+    radial-gradient(1100px 520px at 88% -8%, #f8ecdf 0%, rgba(248,236,223,0) 62%),
+    radial-gradient(950px 480px at -8% 18%, #edf2e4 0%, rgba(237,242,228,0) 55%),
+    radial-gradient(1050px 560px at 52% 112%, #f6e6ea 0%, rgba(246,230,234,0) 60%),
+    #f3eee2;
+  color:#39433a;
+}
+h1,h2,h3{ font-family:'Playfair Display',Georgia,serif; color:#3c4a40; }
+.card{ background:#fdfbf5; border:1px solid #e7dfcc; border-radius:22px; box-shadow:0 12px 30px rgba(122,110,78,.10); }
+.card-head{ background:transparent; border-bottom:1px solid #eee5d4; }
+.card-head h2{ color:#3c4a40; font-size:23px; }
+.head-sub{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#938b78; font-weight:600; font-style:normal; }
+.head-sage,.head-green,.head-violet,.head-gold,.head-coral,.head-teal,.head-blue,.head-rose{ background:transparent; }
+.btn{ background:#3f5246; color:#fdfbf5; border-radius:999px; }
+.btn.secondary{ background:#f1ead9; color:#3f5246; border:1px solid #ddd2ba; }
+.btn.link{ background:transparent; color:#3f5246; font-weight:600; }
+.nav-btn{ border-radius:999px; background:transparent; color:#4a544b; }
+.nav-btn:hover{ background:#f1ead9; }
+.nav-btn.active{ background:#3f5246; color:#fdfbf5; }
+input,select{ background:#fffdf8; border:1px solid #e7dfcc; border-radius:12px; color:#39433a; }
+.hero{ background:transparent; border:none; box-shadow:none; }
+.progress-track{ background:#eee5d2; }
+.progress-fill{ background:linear-gradient(90deg,#a8bfa0,#5f7a63); }
+.kpi{ background:#fbf7ec; border:1px solid #eee5d4; border-radius:16px; }
+.kpi .num{ font-family:'Playfair Display',Georgia,serif; color:#3c4a40; }
+.cal-cell{ border-radius:50%; }
+.cal-cell.today{ background:#e9a7bd; color:#fff; box-shadow:0 0 0 3px rgba(233,167,189,.35); }
+.side-group-label{ font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:#9a927f; margin:15px 8px 5px; font-weight:700; }
+.side-menu .nav-btn:first-child{ margin-top:0; }
+.j-kicker{ font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:#9a927f; margin:0 0 2px; font-weight:600; }
+.j-italic{ font-family:'Playfair Display',Georgia,serif; font-style:italic; color:#c76f92; font-size:20px; margin:0 0 6px; }
+.j-quote{ font-family:'Playfair Display',Georgia,serif; font-style:italic; color:#7d8a76; margin:10px 0 0; font-size:16px; }
+.card-num{ font-family:'Playfair Display',Georgia,serif; font-style:italic; color:#c76f92; margin-right:9px; font-size:21px; }
+.hi-plain{ color:#3c4a40; }
+.hi-rose{ font-style:italic; color:#c76f92; }
+.mtiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+.mtile{ background:#fbf7ec; border:1px solid #eee5d4; border-radius:16px; padding:14px 12px; text-align:center; }
+.m-top{ font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:#938b78; font-weight:700; }
+.m-num{ font-family:'Playfair Display',Georgia,serif; font-size:26px; color:#3c4a40; margin:5px 0 2px; }
+.m-sub{ font-size:11.5px; color:#938b78; }
+
+  /* замеры тела и круг финансов */
+  .meas-wrap { overflow-x:auto; }
+  .meas-table { width:100%; border-collapse:collapse; min-width:660px; }
+  .meas-table th { font-size:11px; color:#7d8f7f; text-align:left; padding:8px 6px; border-bottom:2px solid #e3ddcc; text-transform:uppercase; letter-spacing:.4px; font-weight:600; }
+  .meas-table td { padding:6px 6px; border-bottom:1px solid #efe9dc; }
+  .meas-table tr.meas-now td { background:rgba(224,173,197,.14); }
+  .meas-table .meas-month { font-weight:600; color:#44584a; white-space:nowrap; font-size:13.5px; }
+  .meas-table input { width:76px; border:1px solid #e3dcc9; border-radius:10px; padding:6px 8px; background:#fdfbf5; font-family:inherit; font-size:14px; color:#33413a; }
+  .meas-table input:focus { outline:none; border-color:#7fa88e; box-shadow:0 0 0 3px rgba(127,168,142,.15); }
+  .meas-delta.up { color:#c05a5a; font-weight:600; }
+  .meas-delta.down { color:#3fa796; font-weight:600; }
+  .meas-delta.flat, .meas-flat, .meas-none { color:#a39d8d; }
+  .money-donut { display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .donut-svg svg { width:180px; height:180px; }
+  .donut-legend { display:flex; flex-direction:column; gap:6px; flex:1; min-width:200px; }
+  .donut-leg { display:flex; align-items:center; gap:8px; font-size:13.5px; }
+  .donut-leg .dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+  .donut-leg .dl-name { color:#44584a; }
+  .donut-leg .dl-val { margin-left:auto; color:#7a7568; white-space:nowrap; }
+  
+  /* ---------- темы ---------- */
+  .theme-sel { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
+  .theme-sel select { border:1.5px solid var(--line); border-radius:10px; padding:4px 8px; background:#fff; color:var(--ink); font-size:13px; }
+  body[data-theme="winter"] {
+    --sage:#3d9fd6; --sage-d:#1f78b5; --accent:#4aa8dd; --gold2:#7fc4f0; --line:#dcecf8; --ink:#24384a; --muted:#7b95ab;
+    background:
+      radial-gradient(900px 480px at 88% -8%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(760px 460px at -8% 26%, rgba(126,196,240,.28), transparent 60%),
+      radial-gradient(900px 620px at 50% 112%, rgba(160,214,246,.32), transparent 60%),
+      radial-gradient(500px 300px at 30% 60%, rgba(255,255,255,.30), transparent 60%),
+      linear-gradient(160deg,#f4fafe 0%,#e3f2fd 45%,#f0f7ff 100%);
+    background-attachment: fixed;
+  }
+  body[data-theme="winter"] .btn { background: linear-gradient(135deg,#3d9fd6,#2b7bb5); box-shadow:0 3px 10px rgba(31,120,181,.30); }
+  body[data-theme="winter"] .card { border-color: rgba(63,159,214,.20); box-shadow:0 10px 26px rgba(31,120,181,.13); }
+  body[data-theme="winter"] .yq.full { background:#3d9fd6; }
+  body[data-theme="night"] {
+    --sage:#7ee2a8; --sage-d:#3ecf8e; --accent:#ff7fae; --gold2:#ffc46b; --line:#3a4152; --ink:#e9e6dc; --muted:#9aa3b5;
+    background:
+      radial-gradient(900px 480px at 88% -8%, rgba(255,196,107,.10), transparent 60%),
+      radial-gradient(760px 460px at -8% 26%, rgba(255,127,174,.10), transparent 60%),
+      radial-gradient(900px 620px at 50% 112%, rgba(126,226,168,.08), transparent 60%),
+      linear-gradient(160deg,#20232b 0%,#252a35 45%,#1e2229 100%);
+    background-attachment: fixed;
+  }
+  body[data-theme="night"] .topbar { background:rgba(30,33,42,.92); box-shadow:0 2px 14px rgba(0,0,0,.4); }
+  body[data-theme="night"] .card { background:#2a2f3a; border-color:#3a4152; box-shadow:0 10px 26px rgba(0,0,0,.35); }
+  body[data-theme="night"] .card-head { background:#2f3542 !important; color:#f0ede2; }
+  body[data-theme="night"] .btn { background:linear-gradient(135deg,#3ecf8e,#2bb5a3); box-shadow:0 3px 10px rgba(46,207,142,.22); }
+  body[data-theme="night"] .btn.secondary { background:#343b48; color:#e9e6dc; border-color:#4a5266; }
+  body[data-theme="night"] .btn.link { background:transparent; color:#7ee2a8; }
+  body[data-theme="night"] input, body[data-theme="night"] select, body[data-theme="night"] textarea { background:#232833; color:#e9e6dc; border-color:#4a5266; }
+  body[data-theme="night"] .sub-title { color:#f0ede2; }
+  body[data-theme="night"] .note { color:#9aa3b5; }
+  body[data-theme="night"] .kpi .lbl { color:#9aa3b5; }
+  body[data-theme="night"] .kpi .num { color:#f0ede2; }
+  body[data-theme="night"] .nav-btn { color:#cfd6e2; }
+  body[data-theme="night"] .nav-btn.active { background:linear-gradient(135deg,#3ecf8e,#2bb5a3); color:#1a1d24; }
+  body[data-theme="night"] .cal-cell { background:#313745; color:#cfd6e2; }
+  body[data-theme="night"] .cal-cell.none { background:#313745; }
+  body[data-theme="night"] .cal-cell.empty { background:transparent; }
+  body[data-theme="night"] .yq.none { background:#3a4152; }
+  body[data-theme="night"] .meas-table th { color:#cfd6e2; }
+  body[data-theme="night"] .meas-table td { color:#e9e6dc; }
+  body[data-theme="night"] .meas-month { color:#cfd6e2; }
+  body[data-theme="night"] .exp-note { color:#9aa3b5; }
+  body[data-theme="night"] .brand { color:#7ee2a8; }
+
+  /* ---------- год в одной картинке ---------- */
+  .ym-row { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+  .ym-lbl { width:36px; font-size:12px; color:var(--muted); flex-shrink:0; }
+  .ym-cells { display:flex; gap:3px; }
+  .yq { width:13px; height:13px; border-radius:3.5px; background:#e6e0d2; flex-shrink:0; }
+  .yq.full { background:var(--sage); }
+  .yq.good { background:#8fd9ae; }
+  .yq.some { background:#ffd98e; }
+  .yq.none { background:#e6e0d2; }
+  .yq.empty { background:transparent; visibility:hidden; }
+  .yq.cycq { box-shadow: inset 0 0 0 2px #ff9dbb; }
+  .y-legend { display:flex; gap:8px; align-items:center; margin-top:10px; font-size:12.5px; color:var(--muted); flex-wrap:wrap; }
+  .y-legend .yq { display:inline-block; }
+
+  /* ---------- тренировки ---------- */
+  .work-row { display:flex; align-items:center; gap:10px; padding:9px 2px; border-bottom:1px dashed var(--line); }
+  .work-ic { font-size:20px; }
+  .work-info { display:flex; flex-direction:column; gap:2px; }
+  .work-info b { color:var(--ink); font-size:14.5px; }
+  .work-info span { font-size:12.5px; color:var(--muted); }
+  .work-row .btn.link { margin-left:auto; padding:4px 10px; }
+
+  /* ---------- итоги года ---------- */
+  .ys-cat { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:14px; }
+  .ys-cat .dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+  .ys-name { color:var(--ink); }
+  .ys-val { margin-left:auto; color:var(--muted); font-size:13px; white-space:nowrap; }
+
+  /* ---------- график замеров ---------- */
+  .meas-chart svg { width:100%; height:auto; display:block; }
+  .meas-legend { display:flex; gap:16px; font-size:13px; color:var(--muted); margin-top:6px; }
+  .ml-line { display:inline-block; width:18px; height:3px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+  .ml-w { background:var(--accent); }
+  .ml-t { background:var(--gold2); }
+
+  .exp-note { color:#8a8578; font-style:italic; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">🌿 Кабинет Яны</div>
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn" data-page="home" onclick="showPage('home')">Главная</button>
+      <button class="nav-btn" data-page="week" onclick="showPage('week')">Неделя</button>
+      <button class="nav-btn" data-page="habits" onclick="showPage('habits')">Привычки</button>
+      <button class="nav-btn" data-page="day" onclick="showPage('day')">Мой день</button>
+      <button class="nav-btn" data-page="train" onclick="showPage('train')">Тренировки</button>
+      <button class="nav-btn" data-page="stats" onclick="showPage('stats')">Статистика</button>
+      <button class="nav-btn" data-page="wheel" onclick="showPage('wheel')">Баланс</button>
+      <button class="nav-btn" data-page="calendar" onclick="showPage('calendar')">Календарь</button>
+      <button class="nav-btn" data-page="growth" onclick="showPage('growth')">Развитие</button>
+      <button class="nav-btn" data-page="goals" onclick="showPage('goals')">Цели</button>
+      <button class="nav-btn" data-page="review" onclick="showPage('review')">Обзор</button>
+      <button class="nav-btn" data-page="year" onclick="showPage('year')">Итоги года</button>
+      <button class="nav-btn" data-page="body" onclick="showPage('body')">Здоровье</button>
+      <button class="nav-btn" data-page="money" onclick="showPage('money')">Финансы</button>
+      <button class="nav-btn" data-page="cozy" onclick="showPage('cozy')">Уют</button>
+    </nav>
+    <div class="theme-sel">🎨 <select id="themeSel" onchange="setTheme(this.value)"><option value="summer">Лето</option><option value="winter">Зима</option><option value="night">Вечер</option></select></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ================= ГЛАВНАЯ ================= -->
+<section class="page active" id="page-home">
+<div class="home-grid">
+
+    <div class="home-col side">
+      <div class="card">
+        <div class="card-head head-sage"><h2>Разделы</h2><span class="head-sub">весь кабинет</span></div>
+        <div class="card-body">
+          <nav class="side-menu"><div class="side-group-label">Общее</div><button class="nav-btn" data-page="home" onclick="showPage('home')">🏠 Главная</button><button class="nav-btn" data-page="week" onclick="showPage('week')">📅 Неделя</button><div class="side-group-label">Моя жизнь</div><button class="nav-btn" data-page="habits" onclick="showPage('habits')">✅ Привычки</button><button class="nav-btn" data-page="day" onclick="showPage('day')">🌿 Мой день</button><button class="nav-btn" data-page="body" onclick="showPage('body')">🩺 Здоровье</button><button class="nav-btn" data-page="train" onclick="showPage('train')">🏃 Тренировки</button><button class="nav-btn" data-page="calendar" onclick="showPage('calendar')">🗓 Календарь</button><div class="side-group-label">Развитие</div><button class="nav-btn" data-page="growth" onclick="showPage('growth')">📚 Развитие</button><button class="nav-btn" data-page="goals" onclick="showPage('goals')">🎯 Цели</button><button class="nav-btn" data-page="review" onclick="showPage('review')">🧭 Обзор</button><button class="nav-btn" data-page="year" onclick="showPage('year')">🏆 Итоги года</button><div class="side-group-label">Прогресс и быт</div><button class="nav-btn" data-page="money" onclick="showPage('money')">💰 Финансы</button><button class="nav-btn" data-page="cozy" onclick="showPage('cozy')">🕯 Уют</button><button class="nav-btn" data-page="stats" onclick="showPage('stats')">📊 Статистика</button><button class="nav-btn" data-page="wheel" onclick="showPage('wheel')">🌈 Баланс</button></nav>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-col mid">
+      <div class="hero">
+        <p class="j-kicker">(01) мой журнал</p>
+        <p class="j-italic">Заботься о себе</p>
+        <h1 id="todayDate"></h1>
+        <p class="subtitle" id="todayWeekday"></p>
+        <p class="j-quote" id="jQuote"></p>
+        <div id="lvlLine" class="lvl-line"></div>
+      </div>
+
+      <div id="holidayBanner"></div>
+
+      <div class="card">
+        <div class="card-head head-green"><h2><span class="card-num">03</span>План на сегодня</h2><span class="head-sub" id="homeTasksCount">0 из 0</span></div>
+        <div class="card-body">
+          <div id="homeTasksList"></div>
+          <form class="add-form" style="margin-top:10px;" onsubmit="addHomeTask(event)">
+            <input type="text" id="newHomeTask" placeholder="Задача на сегодня...">
+            <button class="btn" type="submit">Добавить</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head head-sage"><h2><span class="card-num">04</span>Итоги</h2><span class="head-sub">как идут дела</span></div>
+        <div class="card-body">
+          <div class="kpis">
+            <div class="kpi k3"><div class="num" id="hmStreak">0</div><div class="lbl">дней подряд</div></div>
+            <div class="kpi k2"><div class="num" id="hmPercent">0%</div><div class="lbl">сегодня</div></div>
+            <div class="kpi k1"><div class="num" id="hmTasks">0</div><div class="lbl">задач на сегодня</div></div>
+            <div class="kpi k4"><div class="num" id="hmGoals">—</div><div class="lbl">цели недели</div></div>
+            <div class="kpi k5"><div class="num" id="hmEnergy">—</div><div class="lbl">энергия</div></div>
+            <div class="kpi k6"><div class="num" id="hmMood">—</div><div class="lbl">настроение</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head head-violet"><h2><span class="card-num">02</span>День</h2><span class="head-sub">цитата + главная задача</span></div>
+        <div class="card-body" id="focusCard"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head head-gold"><h2><span class="card-num">05</span>Неделя</h2><span class="head-sub" id="homeWeekRange"></span></div>
+        <div class="card-body">
+          <div id="homeGoalsBrief"></div>
+          <button class="btn link" onclick="showPage('week')">Открыть неделю →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head head-green"><h2><span class="card-num">06</span>Мой день</h2><span class="head-sub">отметь привычки на сегодня</span></div>
+        <div class="card-body">
+          <div class="progress-track"><div class="progress-fill" id="homeProgFill" style="width:0%"></div></div>
+          <div class="note" id="homeProgText"></div>
+          <div id="homeHabitList" style="margin-top:10px;"></div>
+          <button class="btn link" style="margin-top:4px;" onclick="goAddHabit()">＋ Новая привычка</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head head-coral"><h2><span class="card-num">07</span>Деньги</h2><span class="head-sub">траты сегодня</span></div>
+        <div class="card-body">
+          <div id="moneyMini"></div>
+          <button class="btn link" style="margin-top:10px;" onclick="showPage('money')">Открыть финансы →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head head-teal"><h2><span class="card-num">08</span>Развитие</h2><span class="head-sub">в работе сейчас</span></div>
+        <div class="card-body">
+          <div id="growthMini"></div>
+          <button class="btn link" style="margin-top:10px;" onclick="showPage('growth')">Открыть раздел →</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="home-col right">
+      <div class="card">
+        <div class="card-head head-blue"><h2>Календарь</h2><span class="head-sub">нажми на день</span></div>
+        <div class="card-body">
+          <div id="homeCal"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head head-gold"><h2>Шаги</h2><span class="head-sub" id="stepsSubLbl">сегодня</span></div>
+        <div class="card-body">
+          <div class="steps-flex">
+            <div class="steps-ring" id="stepsRing"><div class="steps-ring-in"><div class="num" id="stepsNum">0</div><div class="lbl"><span id="stepsPct">0%</span> из <span id="stepsGoalLbl">8 000</span></div></div></div>
+            <div style="flex:1;min-width:120px;">
+              <div style="margin-bottom:8px;"><input type="date" id="stepDate" onchange="pickStepDay(this.value)" style="width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;background:#fff;color:var(--ink);box-sizing:border-box;"></div>
+              <form class="add-form" style="margin:0;" onsubmit="setSteps(event)">
+                <input type="number" id="stepsInput" placeholder="Шаги за выбранный день..." min="0" max="200000" required>
+                <button class="btn" type="submit">Записать</button>
+              </form>
+              <form class="add-form" style="margin:8px 0 0;" onsubmit="setStepGoal(event)">
+                <input type="number" id="goalInput" placeholder="Своя цель..." min="1000" max="50000">
+                <button class="btn secondary" type="submit">Цель</button>
+              </form>
+            </div>
+          </div>
+          <div class="steps-bars" id="stepsBars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head head-teal"><h2>Самочувствие</h2><span class="head-sub">на сегодня</span></div>
+        <div class="card-body">
+          <div class="wb-block">
+            <div class="wb-label"><span class="wb-emoji" id="wbEnergyEmoji">✨</span> Энергия</div>
+            <div class="wb-scale" id="wbEnergy"></div>
+            <div class="wb-hint" id="wbEnergyHint"></div>
+          </div>
+          <div class="wb-block" style="margin-top:14px;">
+            <div class="wb-label"><span class="wb-emoji" id="wbMoodEmoji">✨</span> Настроение</div>
+            <div class="wb-scale" id="wbMood"></div>
+            <div class="wb-hint" id="wbMoodHint"></div>
+          </div>
+          <input class="grat-input" id="reasonInput" style="margin-top:10px;" placeholder="Почему такое настроение?" onchange="saveReason(this.value)">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <div class="card">
+    <div class="card-head head-sage"><h2><span class="card-num">10</span>Мой месяц</h2><span class="head-sub" id="mtLabel"></span></div>
+    <div class="card-body">
+      <div class="mtiles">
+        <div class="mtile"><div class="m-top">Энергия</div><div class="m-num" id="mtEnergy">—</div><div class="m-sub">среднее за месяц</div></div>
+        <div class="mtile"><div class="m-top">Настроение</div><div class="m-num" id="mtMood">—</div><div class="m-sub">среднее за месяц</div></div>
+        <div class="mtile"><div class="m-top">Привычки</div><div class="m-num" id="mtHabits">—</div><div class="m-sub">средняя заполненность</div></div>
+        <div class="mtile"><div class="m-top">Шаги</div><div class="m-num" id="mtSteps">—</div><div class="m-sub">сумма за месяц</div></div>
+        <div class="mtile"><div class="m-top">Сон</div><div class="m-num" id="mtSleep">—</div><div class="m-sub">средний за ночь</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head head-coral"><h2>Резервная копия</h2><span class="head-sub">страховка от потери данных</span></div>
+    <div class="card-body">
+      <div class="toolbar">
+        <button class="btn" onclick="exportData()">Скачать копию данных</button>
+        <label class="btn secondary" style="display:inline-block; cursor:pointer;">Загрузить копию<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)"></label>
+        <button class="btn secondary" onclick="wipeAll()">Стереть всё</button>
+      </div>
+      <h3 class="sub-title">Облако — один кабинет на все устройства</h3>
+      <div class="toolbar" style="flex-wrap:wrap;">
+        <input type="text" id="syncKeyInput" placeholder="BIN_ID:КЛЮЧ" style="flex:1; min-width:200px;">
+        <button class="btn" onclick="connectCloud()">Подключить облако</button>
+      </div>
+      <div class="toolbar">
+        <button class="btn secondary" onclick="cloudPush(true)">Отправить в облако</button>
+        <button class="btn secondary" onclick="cloudPull(true)">Забрать из облака</button>
+        <button class="btn secondary" onclick="disconnectCloud()">Отключить</button>
+      </div>
+      <div class="note" id="syncStatus"></div>
+      <div class="note">Как подключить (5 минут, один раз): зайди на jsonbin.io и зарегистрируйся бесплатно. Нажми Create Bin и создай хранилище — скопируй его идентификатор (Bin ID). Затем в меню слева открой API Keys и скопируй Master Key. Вставь сюда в формате BIN_ID:КЛЮЧ и нажми «Подключить облако». На каждом новом устройстве: открой этот же файл, введи тот же ключ один раз — и кабинет подхватит все данные. Пока облако подключено, любое изменение через пару секунд само улетает в облако.</div>
+      <div class="note">Данные хранятся в этом браузере и в облаке. Раз в неделю-две скачивай копию — двойная страховка.</div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ================= НЕДЕЛЯ ================= -->
+<section class="page" id="page-week">
+  <div class="card">
+    <div class="card-head head-sage"><h2>Неделя</h2><span class="head-sub" id="weekRange"></span></div>
+    <div class="card-body">
+      <h3 class="sub-title">Цели недели</h3>
+      <div id="weekGoalsList"></div>
+      <form class="add-form" onsubmit="addWeekGoal(event)">
+        <input type="text" id="newWeekGoal" placeholder="Цель на эту неделю..." required>
+        <button class="btn" type="submit">Добавить</button>
+      </form>
+
+      <h3 class="sub-title">Задачи по дням</h3>
+      <div class="day-tabs" id="dayTabs"></div>
+      <div id="dayTasksList"></div>
+      <form class="add-form" onsubmit="addDayTask(event)">
+        <input type="text" id="newDayTask" placeholder="Задача..." required>
+        <button class="btn" type="submit">Добавить</button>
+      </form>
+
+      <h3 class="sub-title">Перенос невыполненного</h3>
+      <div id="carryBlock"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ПРИВЫЧКИ ================= -->
+<section class="page" id="page-habits">
+  <div class="card">
+    <div class="card-head head-teal"><h2>Трекер привычек</h2><span class="head-sub" id="trkRange">Трекер на месяц — нажми на клеточку, чтобы отметить день</span></div>
+    <div class="card-body">
+      <div id="tracker"></div>
+      <div class="legend" id="trkLegend"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-teal"><h2>Мои привычки</h2><span class="head-sub">можно добавить, поменять сферу или удалить</span></div>
+    <div class="card-body">
+      <div id="manageList"></div>
+      <form class="add-form" onsubmit="addHabit(event)">
+        <input type="text" id="newHabitName" placeholder="Новая привычка..." required>
+        <select id="newHabitSphere"></select>
+        <button class="btn" type="submit">Добавить</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= МОЙ ДЕНЬ ================= -->
+<section class="page" id="page-day">
+  <div class="card">
+    <div class="card-head head-green"><h2>Мой день</h2><span class="head-sub" id="dayHeadSub">отметки за выбранный день</span></div>
+    <div class="card-body">
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="note" id="progressText"></div>
+      <div id="lookBack"></div>
+      <div id="dayHabitList"></div>
+      <button class="btn link" onclick="goAddHabit()">＋ Новая привычка</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= СТАТИСТИКА ================= -->
+<section class="page" id="page-stats">
+  <div class="card">
+  <div class="card-head head-gold"><h2>Год в одной картинке</h2><span class="head-sub">каждый день года — свой квадратик</span></div>
+  <div class="card-body">
+    <div class="cal-head"><button onclick="yearShift(-1)">‹</button><b id="yearPicLbl">2026</b><button onclick="yearShift(1)">›</button></div>
+    <div id="yearGrid"></div>
+    <div class="y-legend"><span class="yq none"></span> ничего <span class="yq some"></span> что-то сделано <span class="yq good"></span> почти всё <span class="yq full"></span> всё выполнено</div>
+  </div>
+</div>
+  <div class="card">
+    <div class="card-head head-gold"><h2>Статистика</h2><span class="head-sub">твой прогресс в цифрах</span></div>
+    <div class="card-body">
+      <div class="stats-grid">
+        <div class="stat-box c3"><div class="num" id="stStreak">0</div><div class="lbl">дней подряд (цель ≥60%)</div></div>
+        <div class="stat-box c1"><div class="num" id="stBest">0</div><div class="lbl">лучший результат</div></div>
+        <div class="stat-box c2"><div class="num" id="st7">0%</div><div class="lbl">среднее за 7 дней</div></div>
+        <div class="stat-box c4"><div class="num" id="st30">0%</div><div class="lbl">среднее за 30 дней</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= БАЛАНС ================= -->
+<section class="page" id="page-wheel">
+  <div class="card">
+    <div class="card-head head-violet"><h2>Колесо баланса</h2><span class="head-sub">последние 7 дней</span></div>
+    <div class="card-body">
+      <div class="wheel-wrap"><canvas id="wheel" width="460" height="460"></canvas></div>
+      <div class="legend" id="wheelLegend"></div>
+      <div class="note">Ось показывает, насколько в среднем выполнены привычки этой сферы за последние 7 дней. Чем заполненнее сектор — тем стабильнее привычка.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= КАЛЕНДАРЬ ================= -->
+<!-- ================= ТРЕНИРОВКИ ================= -->
+<section class="page" id="page-train">
+  <div class="card">
+    <div class="card-head head-rose"><h2>Трекер тренировок</h2><span class="head-sub">записывай активность и самочувствие</span></div>
+    <div class="card-body">
+      <div class="kpis">
+        <div class="kpi k1"><div class="num" id="wCnt">0</div><div class="lbl">тренировок за месяц</div></div>
+        <div class="kpi k2"><div class="num" id="wMins">0</div><div class="lbl">минут за месяц</div></div>
+        <div class="kpi k3"><div class="num" id="wAvg">—</div><div class="lbl">среднее самочувствие</div></div>
+      </div>
+      <form class="add-form" style="margin-top:8px;" onsubmit="addWorkout(event)">
+        <input id="workDate" type="date" style="max-width:170px;">
+        <select id="workType"><option>Пилатес</option><option>Растяжка</option><option>Кардио</option><option>Танцы</option><option>Силовая</option><option>С гантелями</option><option>Йога</option><option>Зал</option><option>Прогулка</option><option>Бег</option><option>Домашняя</option><option>Другое</option></select>
+        <input id="workMins" type="number" min="1" max="600" placeholder="Минуты...">
+        <select id="workFeel">
+          <option value="1">🥲 тяжело</option><option value="2">😐 нормально</option><option value="3" selected>🙂 хорошо</option><option value="4">😄 отлично</option><option value="5">🤩 восторг</option>
+        </select>
+        <button class="btn" type="submit">Записать</button>
+      </form>
+      <div class="sub-title" style="margin-top:14px;">Последние тренировки</div>
+      <div id="workList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ИТОГИ ГОДА ================= -->
+<section class="page" id="page-year">
+  <div class="card">
+    <div class="card-head head-gold"><h2>Итоги года</h2><span class="head-sub">твой личный год в цифрах</span></div>
+    <div class="card-body" id="yearBody">
+      <div class="cal-head"><button onclick="yearSumShift(-1)">‹</button><b id="yearSumLbl">2026</b><button onclick="yearSumShift(1)">›</button></div>
+      <div class="kpis" style="margin-top:10px;">
+        <div class="kpi k1"><div class="num" id="ysSteps">0</div><div class="lbl">шагов за год</div></div>
+        <div class="kpi k2"><div class="num" id="ysWork">0</div><div class="lbl">тренировок за год</div></div>
+        <div class="kpi k3"><div class="num" id="ysTasks">0</div><div class="lbl">задач выполнено</div></div>
+      </div>
+      <div class="kpis" style="margin-top:8px;">
+        <div class="kpi k1"><div class="num" id="ysFull">0</div><div class="lbl">дней «всё выполнено»</div></div>
+        <div class="kpi k2"><div class="num" id="ysMoney">—</div><div class="lbl">потрачено за год</div></div>
+        <div class="kpi k3"><div class="num" id="ysBest">—</div><div class="lbl">лучший день по шагам</div></div>
+      </div>
+      <div class="sub-title" style="margin-top:14px;">Расходы по категориям — топ-6</div>
+      <div id="ysCats"></div>
+      <div class="note">Активность, привычки и траты считаются по данным кабинета — открывай в декабре, тут будет весь год.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= РАЗВИТИЕ ================= -->
+<section class="page" id="page-growth">
+  <div class="card">
+    <div class="card-head head-teal"><h2>Развитие</h2><span class="head-sub">книги, курсы и навыки — шаг за шагом</span></div>
+    <div class="card-body">
+      <div class="kpis">
+        <div class="kpi k3"><div class="num" id="growthKpi1">0</div><div class="lbl">в работе</div></div>
+        <div class="kpi k2"><div class="num" id="growthKpi2">0</div><div class="lbl">завершено</div></div>
+        <div class="kpi k1"><div class="num" id="growthKpi3">0</div><div class="lbl">очков за прогресс</div></div>
+      </div>
+      <form class="add-form" onsubmit="addLearning(event)">
+        <select id="learnType"><option>Книга</option><option>Курс</option><option>Навык</option><option>Статья</option></select>
+        <input id="learnName" placeholder="Название..." required>
+        <input id="learnTotal" type="number" placeholder="Шагов (глав, модулей)" min="1" max="365" style="max-width:190px;">
+        <button class="btn" type="submit">Добавить</button>
+      </form>
+      <div id="growthList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-gold"><h2>Что я узнала сегодня</h2><span class="head-sub" id="learnedCount">копилка знаний</span></div>
+    <div class="card-body">
+      <textarea id="learnedText" class="learned-ta" placeholder="Одна строчка о том, что сегодня узнала нового..."></textarea>
+      <button class="btn" style="margin-top:8px;" onclick="saveLearned()">Сохранить в копилку</button>
+      <div id="learnedList" style="margin-top:12px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ЦЕЛИ ГОДА ================= -->
+<section class="page" id="page-goals">
+  <div class="card">
+    <div class="card-head head-violet"><h2>Цели года</h2><span class="head-sub">большие мечты, разбитые на шаги</span></div>
+    <div class="card-body">
+      <div id="yearInfo"></div>
+      <form class="add-form" style="margin-top:14px;" onsubmit="addYearGoal(event)">
+        <select id="ygoalSphere"></select>
+        <input id="ygoalName" placeholder="Большая цель года..." required>
+        <button class="btn" type="submit">Добавить цель</button>
+      </form>
+      <div id="ygoalList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ОБЗОР МЕСЯЦА ================= -->
+<section class="page" id="page-review">
+  <div class="card">
+    <div class="card-head head-gold"><h2>Обзор месяца</h2><span class="head-sub">твой личный отчёт о жизни</span></div>
+    <div class="card-body">
+      <div class="month-nav"><button class="mini-btn" onclick="mrShift(-1)">←</button><b id="mrTitle"></b><button class="mini-btn" onclick="mrShift(1)">→</button></div>
+      <div class="stats-grid" id="mrStats"></div>
+      <div class="sub-title" style="margin-top:16px;">Энергия и настроение по дням</div>
+      <div class="mood-chart" id="mrChart"></div>
+      <div class="legend" style="margin-top:8px;"><span class="dot" style="background:#8db698"></span> энергия&nbsp;&nbsp;<span class="dot" style="background:#e8b73a"></span> настроение</div>
+      <div id="mrNotes" style="margin-top:14px;"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-violet"><h2>Уровень и достижения</h2><span class="head-sub" id="achCount"></span></div>
+    <div class="card-body">
+      <div id="lvlCard"></div>
+      <div class="ach-grid" id="achGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ТЕЛО ================= -->
+<section class="page" id="page-body">
+  <div class="card">
+    <div class="card-head head-green"><h2>Замеры тела</h2><span class="head-sub">раз в месяц · до декабря 2027</span></div>
+    <div class="card-body">
+      <div class="meas-wrap">
+        <table class="meas-table" id="measTable"></table>
+      </div>
+      <div class="note" style="margin-top:10px;">Впиши параметры прямо в клетки — они сохранятся сами. Столбец «Вес ±» показывает изменение от прошлого месяца.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-coral"><h2>График замеров</h2><span class="head-sub">вес и талия по месяцам</span></div>
+    <div class="card-body">
+      <div class="meas-chart" id="measChart"></div>
+      <div class="meas-legend"><span><span class="ml-line ml-w"></span>вес</span><span><span class="ml-line ml-t"></span>талия</span></div>
+      <div class="note" id="measChartNote">Линии появятся, как только впишешь замеры хотя бы за два месяца.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-blue"><h2>Сон</h2><span class="head-sub">сколько спала в последние ночи</span></div>
+    <div class="card-body">
+      <form class="add-form" onsubmit="setSleep(event)">
+        <input id="sleepInput" type="number" step="0.5" min="0" max="16" placeholder="Часов сна этой ночью..." required>
+        <button class="btn" type="submit">Записать</button>
+      </form>
+      <div class="steps-bars" id="sleepBars"></div>
+      <div class="note" id="sleepAvg"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-rose"><h2>Цикл</h2><span class="head-sub">фаза, рекомендации и прогноз</span></div>
+    <div class="card-body">
+      <form class="cycle-form" onsubmit="saveCycle(event)">
+        <label>Первый день последней менструации<input type="date" id="cycleStart"></label>
+        <label>Средняя длина цикла (дней)<input type="number" id="cycleLen" min="20" max="45" value="28"></label>
+        <label>Сколько дней длится менструация<input type="number" id="cyclePeriod" min="1" max="10" value="5"></label>
+        <button class="btn" type="submit" style="align-self:flex-end;">Сохранить</button>
+      </form>
+      <div id="cycleBanner"></div>
+      <div id="cycleRecs"></div>
+      <div id="cycleTimeline"></div>
+      <div id="cycleNext"></div>
+      <div class="note">Рекомендации — общие усреднённые ориентиры, а не медицинские советы. Если цикл резко сбился или что-то беспокоит — лучше обсудить это с врачом.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ФИНАНСЫ ================= -->
+<section class="page" id="page-money">
+  <div class="card">
+    <div class="card-head head-coral"><h2>Финансы</h2><span class="head-sub">траты под контролем</span></div>
+    <div class="card-body">
+      <div class="kpis">
+        <div class="kpi k3"><div class="num" id="moneyToday">0 ₽</div><div class="lbl">сегодня</div></div>
+        <div class="kpi k2"><div class="num" id="moneyMonth">0 ₽</div><div class="lbl">в этом месяце</div></div>
+        <div class="kpi k1"><div class="num" id="moneyCnt">0</div><div class="lbl">трат за месяц</div></div>
+      </div>
+      <form class="add-form" style="margin-top:6px;" onsubmit="addExpense(event)">
+        <input id="expAmt" type="number" step="0.01" min="0" placeholder="Сумма, ₽..." required>
+        <select id="expCat"></select>
+        <input id="expDate" type="date" style="max-width:170px;">
+        <input id="expNote" type="text" placeholder="Подпись к трате (необязательно)...">
+        <button class="btn" type="submit">Записать трату</button>
+      </form>
+      <div class="sub-title" style="margin-top:14px;">Категории за месяц</div>
+      <div id="expBars"></div>
+      <div id="moneyDonut" class="money-donut"></div>
+      <div class="sub-title" style="margin-top:14px;">Последние траты</div>
+      <div id="expList"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-gold"><h2>Копилка</h2><span class="head-sub">цель-мечта</span></div>
+    <div class="card-body" id="savingBody"></div>
+  </div>
+</section>
+
+<!-- ================= УЮТ ================= -->
+<section class="page" id="page-cozy">
+  <div class="card">
+    <div class="card-head head-rose"><h2>Благодарности дня</h2><span class="head-sub" id="gratCount">три тёплые строчки вечером</span></div>
+    <div class="card-body">
+      <div>
+        <input class="grat-input" id="gratA" placeholder="Я благодарю за...">
+        <input class="grat-input" id="gratB" placeholder="И ещё за...">
+        <input class="grat-input" id="gratC" placeholder="И за...">
+        <button class="btn" style="margin-top:6px;" onclick="saveGratitude()">Сохранить</button>
+        <span id="gratSaved" class="ok-note" style="margin-left:10px;"></span>
+      </div>
+      <div id="gratHistory" style="margin-top:12px;"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-violet"><h2>Желания и идеи</h2><span class="head-sub">чтобы ничего не забывалось</span></div>
+    <div class="card-body">
+      <form class="add-form" onsubmit="addWish(event)">
+        <input id="wishInput" placeholder="Новое желание..." required>
+        <button class="btn" type="submit">＋ Желание</button>
+      </form>
+      <div id="wishList" style="margin-top:10px;"></div>
+      <div class="sub-title" style="margin-top:14px;">Корзина идей</div>
+      <form class="add-form" onsubmit="addIdea(event)">
+        <input id="ideaInput" placeholder="Идея, мысль, «когда-нибудь»..." required>
+        <button class="btn secondary" type="submit">＋ Идея</button>
+      </form>
+      <div id="ideaList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head head-gold"><h2>Важные даты</h2><span class="head-sub">праздники и события</span></div>
+    <div class="card-body">
+      <form class="add-form" onsubmit="addHoliday(event)">
+        <input id="holName" placeholder="Название события..." required>
+        <input id="holDate" type="date" required style="max-width:180px;">
+        <button class="btn" type="submit">Добавить дату</button>
+      </form>
+      <div id="holList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-calendar">
+  <div class="card">
+    <div class="card-head head-blue"><h2>Календарь</h2><span class="head-sub">нажми на любой день — можно открыть его и доотметить задним числом</span></div>
+    <div class="card-body">
+      <div id="calPage"></div>
+      <div class="legend" style="margin-top:14px;">
+        <span class="chip"><span class="dot" style="background:linear-gradient(135deg,#7fb98d,#4e8f68)"></span>всё выполнено</span>
+        <span class="chip"><span class="dot" style="background:#cfe6c9"></span>почти всё (60%+)</span>
+        <span class="chip"><span class="dot" style="background:#fbe9c3"></span>что-то сделано</span>
+        <span class="chip"><span class="dot" style="background:#f2f0ed"></span>ничего</span>
+        <span class="chip"><span class="dot" style="background:#d66a8c"></span>прогнозируемая менструация</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+const STORE_KEY = 'personalTracker_v1';
+const SPHERES = ['Здоровье','Спорт','Эмоции','Общение','Дело','Творчество','Финансы','Порядок'];
+const SPHERE_COLORS = {
+  'Здоровье':'#e05d5d','Спорт':'#f2913d','Эмоции':'#e8b73a','Общение':'#7fc06e',
+  'Дело':'#3fa796','Творчество':'#6b8fe3','Финансы':'#a06ee1','Порядок':'#5b8fd9'
+};
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DOW_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const PAGES = ['home','week','habits','day','train','stats','wheel','calendar','growth','goals','review','year','body','money','cozy'];
+const NEW_CATS = ['Животные','Подарки','Коммуналка','Косметика','Одежда и аксессуары','Связь и интернет','Подписки'];
+
+let state = load();
+migrateState();
+let selectedDate = dateKey(new Date());
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let trkYear = new Date().getFullYear();
+let trkMonth = new Date().getMonth();
+let weekOffset = 0;
+let taskDay = null;
+let currentPage = 'home';
+
+/* ---------- утилиты ---------- */
+function uid() {
+  return 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && Array.isArray(s.habits) && s.entries) {
+        if (!s.weekGoals) s.weekGoals = {};
+        if (!s.dayTasks) s.dayTasks = {};
+        if (!s.wellbeing) s.wellbeing = {};
+        if (!s.steps) s.steps = {};
+        if (!s.stepGoal) s.stepGoal = 8000;
+        if (!s.cycle) s.cycle = { start: null, length: 28, period: 5 };
+        if (!s.ach) s.ach = {};
+        if (!s.focus) s.focus = {};
+        if (!s.learning) s.learning = [];
+        if (!s.learned) s.learned = {};
+        if (!s.ygoals) s.ygoals = [];
+        if (!s.reasons) s.reasons = {};
+        if (!s.body) s.body = { water: {}, sleep: {}, weight: {} };
+        if (!s.body.measures) s.body.measures = {};
+        if (!s.waterGoal) s.waterGoal = 8;
+        if (!s.expenses) s.expenses = {};
+        if (!s.cats) s.cats = ['Продукты','Кафе','Транспорт','Дом','Здоровье','Развлечения','Обучение','Другое'];
+        if (!s.saving) s.saving = { name: '', goal: 0, saved: 0 };
+        if (!s.gratitude) s.gratitude = {};
+        if (!s.wishlist) s.wishlist = [];
+        if (!s.ideas) s.ideas = [];
+        if (!s.holidays) s.holidays = [];
+        return s;
+      }
+    }
+  } catch (e) {}
+  return {
+    habits: [
+      { id: uid(), name: 'Зарядка 10 минут', sphere: 'Здоровье' },
+      { id: uid(), name: '2 литра воды', sphere: 'Здоровье' },
+      { id: uid(), name: 'Прогулка', sphere: 'Спорт' },
+      { id: uid(), name: 'Читать 20 минут', sphere: 'Дело' },
+      { id: uid(), name: 'Дневник благодарности', sphere: 'Эмоции' }
+    ],
+    entries: {},
+    weekGoals: {},
+    dayTasks: {}
+  };
+}
+function save() {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  schedulePush();
+}
+function dateKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function fromKey(k) { return new Date(k + 'T00:00:00'); }
+function todayKey() { return dateKey(new Date()); }
+function fmtDate(k) {
+  return fromKey(k).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+}
+function fmtShort(k) {
+  return fromKey(k).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function sphereColor(name) { return SPHERE_COLORS[name] || '#7c9a86'; }
+
+function dayPercent(k) {
+  if (!state.habits.length) return 0;
+  const e = state.entries[k] || {};
+  const done = state.habits.filter(h => e[h.id]).length;
+  return done / state.habits.length;
+}
+function isSuccessful(k) { return dayPercent(k) >= 0.6; }
+
+function streaks() {
+  let current = 0;
+  let d = new Date();
+  if (!isSuccessful(dateKey(d))) d.setDate(d.getDate() - 1);
+  while (isSuccessful(dateKey(d))) { current++; d.setDate(d.getDate() - 1); }
+
+  const keys = Object.keys(state.entries).sort();
+  let best = current, run = 0, prev = null;
+  for (const k of keys) {
+    const dd = fromKey(k);
+    const gap = prev ? (dd - prev) : 0;
+    if (isSuccessful(k) && prev && gap === 86400000) run++;
+    else run = isSuccessful(k) ? 1 : 0;
+    if (run > best) best = run;
+    prev = dd;
+  }
+  return { current: current, best: best };
+}
+
+/* ---------- переключение страниц ---------- */
+function showPage(name) {
+  if (PAGES.indexOf(name) < 0) name = 'home';
+  currentPage = name;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.page === name));
+  const want = '#/' + name;
+  if (location.hash !== want) {
+    try { history.pushState(null, '', want); } catch (e) { location.hash = want; }
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', function () {
+  const h = location.hash.replace(/^#\//, '');
+  if (PAGES.indexOf(h) >= 0 && h !== currentPage) showPage(h);
+});
+function goAddHabit() {
+  showPage('habits');
+  setTimeout(function () { document.getElementById('newHabitName').focus(); }, 60);
+}
+
+/* ---------- шапка ---------- */
+function renderDate() {
+  const d = new Date();
+  const wd = d.toLocaleDateString('ru-RU', { weekday: 'long' });
+  const ci = cycleInfo();
+  let sub = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + wd;
+  if (ci) sub += ' · ' + ci.phase.toLowerCase() + ' ' + ci.emoji;
+  document.getElementById('todayWeekday').textContent = sub;
+  const h = d.getHours();
+  const greet = h < 6 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  const w = (state.wellbeing || {})[todayKey()] || {};
+  const emo = w.m ? MOOD_EMOJI[w.m - 1] : (ci ? ci.emoji : '🌿');
+  document.getElementById('todayDate').innerHTML = '<span class="hi-plain">' + greet + ',</span> <span class="hi-rose">Яна</span> <span class="hi-emo">' + emo + '</span>';
+  const gl = document.getElementById('greetLine');
+  if (gl) gl.textContent = '· привычки · цели · тело и душа ·';
+  const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  const jq = document.getElementById('jQuote');
+  if (jq) jq.textContent = '«' + QUOTES[doy % QUOTES.length] + '»';
+}
+
+/* ---------- НЕДЕЛЯ ---------- */
+function mondayOf(d) {
+  const dd = new Date(d); dd.setHours(0,0,0,0);
+  dd.setDate(dd.getDate() - (dd.getDay() + 6) % 7);
+  return dd;
+}
+function currentMonday() {
+  const m = mondayOf(new Date());
+  m.setDate(m.getDate() + weekOffset * 7);
+  return m;
+}
+function weekDaysList() {
+  const base = currentMonday();
+  const arr = [];
+  for (let i = 0; i < 7; i++) { const d = new Date(base); d.setDate(base.getDate() + i); arr.push(d); }
+  return arr;
+}
+function weekRangeText(days) {
+  return days[0].toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' — ' +
+    days[6].toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function renderWeek() {
+  const days = weekDaysList();
+  const wk = dateKey(days[0]);
+  document.getElementById('weekRange').textContent = weekRangeText(days);
+  document.getElementById('homeWeekRange').textContent = weekRangeText(days);
+
+  if (!taskDay || !days.some(d => dateKey(d) === taskDay)) {
+    taskDay = days.some(d => dateKey(d) === todayKey()) ? todayKey() : dateKey(days[0]);
+  }
+
+  // цели недели
+  const goals = state.weekGoals[wk] || [];
+  const gl = document.getElementById('weekGoalsList');
+  if (!goals.length) {
+    gl.innerHTML = '<div class="note">Целей на эту неделю пока нет — поставь одну-две, не больше.</div>';
+  } else {
+    let html = '';
+    goals.forEach(g => {
+      html += '<div class="task-row ' + (g.done ? 'done' : '') + '">' +
+        '<input type="checkbox" ' + (g.done ? 'checked' : '') + ' onchange="toggleWeekGoal(\'' + g.id + '\', this.checked)">' +
+        '<span class="task-text" onclick="toggleWeekGoal(\'' + g.id + '\', !isGoalDone(\'' + g.id + '\'))">' + esc(g.text) + '</span>' +
+        '<button class="del-btn" title="Удалить цель" onclick="deleteWeekGoal(\'' + g.id + '\')">✕</button></div>';
+    });
+    const doneN = goals.filter(g => g.done).length;
+    html += '<div class="note">Выполнено ' + doneN + ' из ' + goals.length + '</div>';
+    gl.innerHTML = html;
+  }
+
+  // краткая сводка на главной
+  const hb = document.getElementById('homeGoalsBrief');
+  if (!goals.length) {
+    hb.innerHTML = '<div class="note">Целей на эту неделю пока нет.</div>';
+  } else {
+    const doneN = goals.filter(g => g.done).length;
+    const pct = Math.round(doneN / goals.length * 100);
+    hb.innerHTML = '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="note">Выполнено ' + doneN + ' из ' + goals.length + ' целей (' + pct + '%)</div>';
+  }
+
+  // вкладки дней
+  const tabs = document.getElementById('dayTabs');
+  let thtml = '';
+  const tK = todayKey();
+  days.forEach(d => {
+    const k = dateKey(d);
+    const open = (state.dayTasks[k] || []).filter(t => !t.done).length;
+    let cls = 'day-tab' + (k === taskDay ? ' active' : '');
+    if (k === tK) cls += ' today';
+    thtml += '<button class="' + cls + '" onclick="taskDay=\'' + k + '\';renderAll();">' + DOW_SHORT[(d.getDay()+6)%7] + ', ' + d.getDate() +
+      (open ? '<span class="badge">' + open + '</span>' : '') + '</button>';
+  });
+  tabs.innerHTML = thtml;
+
+  // задачи выбранного дня
+  const tasks = state.dayTasks[taskDay] || [];
+  const tl = document.getElementById('dayTasksList');
+  if (!tasks.length) {
+    tl.innerHTML = '<div class="note">На ' + fmtShort(taskDay) + ' задач нет.</div>';
+  } else {
+    let html = '';
+    tasks.forEach(t => {
+      const carry = t.carriedFrom ? '<span class="carry-from">перенос с ' + fmtShort(t.carriedFrom) + '</span>' : '';
+      html += '<div class="task-row ' + (t.done ? 'done' : '') + '">' +
+        '<input type="checkbox" ' + (t.done ? 'checked' : '') + ' onchange="toggleDayTask(\'' + t.id + '\', this.checked)">' +
+        '<span class="task-text" onclick="toggleDayTask(\'' + t.id + '\', !isTaskDone(\'' + taskDay + '\', \'' + t.id + '\'))">' + esc(t.text) + '</span>' +
+        carry +
+        '<button class="del-btn" title="Удалить задачу" onclick="deleteDayTask(\'' + taskDay + '\',\'' + t.id + '\')">✕</button></div>';
+    });
+    tl.innerHTML = html;
+  }
+  document.getElementById('newDayTask').placeholder = 'Задача на ' + fmtShort(taskDay) + '...';
+
+  renderCarry();
+}
+
+function isGoalDone(id) {
+  const wk = dateKey(currentMonday());
+  const g = (state.weekGoals[wk] || []).find(x => x.id === id);
+  return g ? !!g.done : false;
+}
+function toggleWeekGoal(id, val) {
+  const wk = dateKey(currentMonday());
+  if (!state.weekGoals[wk]) state.weekGoals[wk] = [];
+  const g = state.weekGoals[wk].find(x => x.id === id);
+  if (g) g.done = val;
+  save(); renderAll();
+}
+function addWeekGoal(ev) {
+  ev.preventDefault();
+  const text = document.getElementById('newWeekGoal').value.trim();
+  if (!text) return;
+  const wk = dateKey(currentMonday());
+  if (!state.weekGoals[wk]) state.weekGoals[wk] = [];
+  state.weekGoals[wk].push({ id: uid(), text: text, done: false });
+  document.getElementById('newWeekGoal').value = '';
+  save(); renderAll();
+}
+function deleteWeekGoal(id) {
+  const wk = dateKey(currentMonday());
+  if (state.weekGoals[wk]) state.weekGoals[wk] = state.weekGoals[wk].filter(g => g.id !== id);
+  save(); renderAll();
+}
+
+function isTaskDone(dayK, id) {
+  const t = (state.dayTasks[dayK] || []).find(x => x.id === id);
+  return t ? !!t.done : false;
+}
+function toggleDayTask(id, val) {
+  const arr = state.dayTasks[taskDay] || [];
+  const t = arr.find(x => x.id === id);
+  if (t) t.done = val;
+  save(); renderAll();
+}
+function addDayTask(ev) {
+  ev.preventDefault();
+  const text = document.getElementById('newDayTask').value.trim();
+  if (!text) return;
+  if (!state.dayTasks[taskDay]) state.dayTasks[taskDay] = [];
+  state.dayTasks[taskDay].push({ id: uid(), text: text, done: false });
+  document.getElementById('newDayTask').value = '';
+  save(); renderAll();
+}
+function deleteDayTask(dayK, id) {
+  if (state.dayTasks[dayK]) state.dayTasks[dayK] = state.dayTasks[dayK].filter(t => t.id !== id);
+  save(); renderAll();
+}
+
+function carryItems() {
+  const items = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let i = 1; i <= 21; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const k = dateKey(d);
+    (state.dayTasks[k] || []).forEach(t => { if (!t.done) items.push({ k: k, t: t }); });
+  }
+  items.sort((a, b) => a.k < b.k ? 1 : -1);
+  return items;
+}
+function renderCarry() {
+  const el = document.getElementById('carryBlock');
+  const items = carryItems();
+  if (!items.length) {
+    el.innerHTML = '<div class="note ok">Невыполненных задач нет — всё под контролем.</div>';
+    return;
+  }
+  let html = '<div class="note" style="margin:0 0 8px;">Задачи, оставшиеся с прошлых дней <button class="mini-btn" style="margin-left:8px;" onclick="carryAll()">перенести всё на сегодня</button></div>';
+  items.slice(0, 15).forEach(it => {
+    html += '<div class="carry-row"><span class="carry-date">' + fmtShort(it.k) + '</span>' +
+      '<span class="carry-text">' + esc(it.t.text) + '</span>' +
+      '<button class="mini-btn" onclick="carryTask(\'' + it.k + '\',\'' + it.t.id + '\')">→ сегодня</button>' +
+      '<button class="mini-btn ghost" onclick="deleteDayTask(\'' + it.k + '\',\'' + it.t.id + '\')">убрать</button></div>';
+  });
+  if (items.length > 15) html += '<div class="note">...и ещё ' + (items.length - 15) + ' — переноси по мере сил.</div>';
+  el.innerHTML = html;
+}
+function carryTask(dayK, id) {
+  const arr = state.dayTasks[dayK] || [];
+  const t = arr.find(x => x.id === id);
+  if (!t) return;
+  if (!state.dayTasks[todayKey()]) state.dayTasks[todayKey()] = [];
+  state.dayTasks[todayKey()].push({ id: uid(), text: t.text, done: false, carriedFrom: dayK });
+  deleteDayTask(dayK, id);
+}
+function carryAll() {
+  const items = carryItems();
+  if (!items.length) return;
+  if (!confirm('Перенести все невыполненные задачи на сегодня?')) return;
+  if (!state.dayTasks[todayKey()]) state.dayTasks[todayKey()] = [];
+  items.forEach(it => {
+    state.dayTasks[todayKey()].push({ id: uid(), text: it.t.text, done: false, carriedFrom: it.k });
+  });
+  items.forEach(it => deleteDayTask(it.k, it.t.id));
+}
+
+/* ---------- ТРЕКЕР ПРИВЫЧЕК (месяц) ---------- */
+function trkShift(dir) {
+  trkMonth += dir;
+  if (trkMonth < 0) { trkMonth = 11; trkYear--; }
+  if (trkMonth > 11) { trkMonth = 0; trkYear++; }
+  renderTracker();
+}
+function renderTracker() {
+  const el = document.getElementById('tracker');
+  const days = new Date(trkYear, trkMonth + 1, 0).getDate();
+  const tK = todayKey();
+  const now = new Date(); now.setHours(0,0,0,0);
+  document.getElementById('trkRange').textContent =
+    MONTHS[trkMonth] + ' ' + trkYear + ' — нажми на клеточку, чтобы отметить день';
+  let html = '<div class="cal-head">' +
+    '<button onclick="trkShift(-1)">‹</button>' +
+    '<b>' + MONTHS[trkMonth] + ' ' + trkYear + '</b>' +
+    '<button onclick="trkShift(1)">›</button></div>';
+
+  if (!state.habits.length) {
+    el.innerHTML = html + '<div class="note">Привычек пока нет — добавь первую в форме ниже, и здесь появится трекер на месяц.</div>';
+    return;
+  }
+  const dowL = ['пн','вт','ср','чт','пт','сб','вс'];
+  html += '<div class="trk-scroll"><table class="trk"><tr><th class="trk-name"></th>';
+  for (let d = 1; d <= days; d++) {
+    const dd = new Date(trkYear, trkMonth, d);
+    html += '<th class="trk-day' + (dateKey(dd) === tK ? ' today' : '') + '">' + d +
+      '<div class="trk-dow">' + dowL[(dd.getDay()+6)%7] + '</div></th>';
+  }
+  html += '<th class="trk-pct">%</th></tr>';
+  state.habits.forEach(h => {
+    const c = sphereColor(h.sphere);
+    html += '<tr><td class="trk-name" title="' + esc(h.name) + '" style="border-left:4px solid ' + c + ';border-radius:6px;">' + esc(h.name) + '</td>';
+    let done = 0;
+    for (let d = 1; d <= days; d++) {
+      const dd = new Date(trkYear, trkMonth, d);
+      const k = dateKey(dd);
+      const on = !!(state.entries[k] && state.entries[k][h.id]);
+      if (on) done++;
+      const future = dd > now;
+      let cls = 'trk-cell' + (on ? ' on' : '') + (future ? ' fut' : '');
+      if (k === tK) cls += ' today';
+      html += '<td><div class="' + cls + '" style="' + (on ? 'background:' + c + ';' : '') +
+        '" onclick="trkToggle(\'' + h.id + '\',\'' + k + '\')"></div></td>';
+    }
+    const pct = Math.round(done / days * 100);
+    html += '<td class="trk-pct" style="color:' + c + ';">' + pct + '%</td></tr>';
+  });
+  html += '</table></div>';
+  el.innerHTML = html;
+
+  const lg = document.getElementById('trkLegend');
+  lg.innerHTML = SPHERES.map(s =>
+    '<span class="chip"><span class="dot" style="background:' + sphereColor(s) + '"></span>' + s + '</span>').join('');
+}
+function trkToggle(id, k) {
+  const dd = fromKey(k);
+  const now = new Date(); now.setHours(0,0,0,0);
+  if (dd > now) return;
+  if (!state.entries[k]) state.entries[k] = {};
+  if (state.entries[k][id]) delete state.entries[k][id]; else state.entries[k][id] = true;
+  save(); renderAll();
+}
+
+/* ---------- МОЙ ДЕНЬ и главная ---------- */
+function isCheckedOn(dateK, id) {
+  const e = state.entries[dateK] || {};
+  return !!e[id];
+}
+function toggleHabitOn(dateK, id, val) {
+  if (dateK > todayKey()) return;
+  if (!state.entries[dateK]) state.entries[dateK] = {};
+  if (val) state.entries[dateK][id] = true;
+  else delete state.entries[dateK][id];
+  save(); renderAll();
+}
+function checklistHTML(dateK) {
+  const isFuture = dateK > todayKey();
+  const e = state.entries[dateK] || {};
+  if (!state.habits.length) {
+    return '<div class="note">Привычек пока нет — добавь первую в разделе «Привычки».</div>';
+  }
+  let html = '';
+  state.habits.forEach(h => {
+    const c = sphereColor(h.sphere);
+    const checked = e[h.id] ? 'checked' : '';
+    const disabled = isFuture ? 'disabled' : '';
+    const rowDone = e[h.id] ? 'done' : '';
+    html += '<div class="habit-row ' + rowDone + '" style="border-left:4px solid ' + c + ';">' +
+      '<input type="checkbox" style="accent-color:' + c + '" ' + checked + disabled +
+      ' onchange="toggleHabitOn(\'' + dateK + '\',\'' + h.id + '\', this.checked)">' +
+      '<label onclick="toggleHabitOn(\'' + dateK + '\',\'' + h.id + '\', !isCheckedOn(\'' + dateK + '\',\'' + h.id + '\'))">' + esc(h.name) + '</label>' +
+      '<span class="sphere-tag" style="background:' + c + '">' + h.sphere + '</span>' +
+      '</div>';
+  });
+  return html;
+}
+function renderProgress(dateK, fillId, textId) {
+  const p = Math.round(dayPercent(dateK) * 100);
+  document.getElementById(fillId).style.width = p + '%';
+  const done = state.entries[dateK] || {};
+  const doneCount = state.habits.filter(h => done[h.id]).length;
+  document.getElementById(textId).textContent = 'Выполнено ' + doneCount + ' из ' + state.habits.length + ' (' + p + '%)';
+}
+function renderDay() {
+  const lookBack = document.getElementById('lookBack');
+  if (selectedDate !== todayKey()) {
+    lookBack.innerHTML = '<div class="look-back">Вы смотрите день: <b>' + fmtDate(selectedDate) + '</b>. ' +
+      '<a href="#" onclick="selectedDate=todayKey();renderAll();return false;">вернуться к сегодня</a></div>';
+    document.getElementById('dayHeadSub').textContent = fmtDate(selectedDate);
+  } else {
+    lookBack.innerHTML = '';
+    document.getElementById('dayHeadSub').textContent = 'отметки за сегодня';
+  }
+  document.getElementById('dayHabitList').innerHTML = checklistHTML(selectedDate);
+  renderProgress(selectedDate, 'progressFill', 'progressText');
+}
+function renderHome() {
+  const t = todayKey();
+  document.getElementById('homeHabitList').innerHTML = checklistHTML(t);
+  renderProgress(t, 'homeProgFill', 'homeProgText');
+
+  const s = streaks();
+  document.getElementById('hmStreak').textContent = s.current;
+  document.getElementById('hmPercent').textContent = Math.round(dayPercent(t) * 100) + '%';
+  document.getElementById('hmTasks').textContent = (state.dayTasks[t] || []).filter(x => !x.done).length;
+  const wk = dateKey(currentMonday());
+  const goals = state.weekGoals[wk] || [];
+  document.getElementById('hmGoals').textContent = goals.length
+    ? goals.filter(g => g.done).length + '/' + goals.length : '—';
+  const wb = (state.wellbeing || {})[t] || {};
+  document.getElementById('hmEnergy').textContent = wb.e ? wb.e + ' ' + ENERGY_EMOJI[wb.e - 1] : '—';
+  document.getElementById('hmMood').textContent = wb.m ? wb.m + ' ' + MOOD_EMOJI[wb.m - 1] : '—';
+  drawCalendar('homeCal');
+}
+
+/* ---------- управление привычками ---------- */
+function renderManage() {
+  const el = document.getElementById('manageList');
+  if (!state.habits.length) {
+    el.innerHTML = '<div class="note">Пока ничего нет — добавь первую привычку в форме ниже.</div>';
+    return;
+  }
+  let html = '';
+  state.habits.forEach(h => {
+    const c = sphereColor(h.sphere);
+    html += '<div class="habit-row" style="border-left:4px solid ' + c + ';">' +
+      '<span class="task-text" style="flex:1;font-weight:600;">' + esc(h.name) + '</span>' +
+      '<span class="sphere-tag" style="background:' + c + '">' + h.sphere + '</span>' +
+      '<select onchange="changeSphere(\'' + h.id + '\', this.value)">' +
+      SPHERES.map(s => '<option' + (s === h.sphere ? ' selected' : '') + ' value="' + s + '">' + s + '</option>').join('') +
+      '</select>' +
+      '<button class="del-btn" title="Удалить привычку" onclick="deleteHabit(\'' + h.id + '\')">✕</button></div>';
+  });
+  el.innerHTML = html;
+}
+function changeSphere(id, s) {
+  const h = state.habits.find(x => x.id === id);
+  if (h) h.sphere = s;
+  save(); renderAll();
+}
+function addHabit(ev) {
+  ev.preventDefault();
+  const name = document.getElementById('newHabitName').value.trim();
+  const sphere = document.getElementById('newHabitSphere').value;
+  if (!name) return;
+  state.habits.push({ id: uid(), name: name, sphere: sphere });
+  document.getElementById('newHabitName').value = '';
+  save(); renderAll();
+}
+function deleteHabit(id) {
+  if (!confirm('Удалить эту привычку? Отметки за прошлые дни тоже сотрутся.')) return;
+  state.habits = state.habits.filter(h => h.id !== id);
+  for (const k in state.entries) { delete state.entries[k][id]; }
+  save(); renderAll();
+}
+function renderSphereSelect() {
+  const sel = document.getElementById('newHabitSphere');
+  sel.innerHTML = SPHERES.map(s => '<option value="' + s + '">' + s + '</option>').join('');
+}
+
+/* ---------- СТАТИСТИКА ---------- */
+function renderStats() {
+  const s = streaks();
+  document.getElementById('stStreak').textContent = s.current;
+  document.getElementById('stBest').textContent = s.best;
+  document.getElementById('st7').textContent = Math.round(avgPercent(7) * 100) + '%';
+  document.getElementById('st30').textContent = Math.round(avgPercent(30) * 100) + '%';
+}
+function avgPercent(days) {
+  let sum = 0, n = 0;
+  for (let i = 0; i < days; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    sum += dayPercent(dateKey(d)); n++;
+  }
+  return n ? sum / n : 0;
+}
+
+/* ---------- КАЛЕНДАРЬ ---------- */
+function calShift(dir) {
+  calMonth += dir;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderAll();
+}
+function drawCalendar(elId) {
+  const el = document.getElementById(elId);
+  const first = new Date(calYear, calMonth, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  let html = '<div class="cal-head">' +
+    '<button onclick="calShift(-1)">‹</button>' +
+    '<b>' + MONTHS[calMonth] + ' ' + calYear + '</b>' +
+    '<button onclick="calShift(1)">›</button></div><div class="cal-grid">';
+  DOW_SHORT.forEach(d => html += '<div class="cal-dow">' + d + '</div>');
+  for (let i = 0; i < offset; i++) html += '<div class="cal-cell empty"></div>';
+  const tK = todayKey();
+  const now = new Date(); now.setHours(0,0,0,0);
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dd = new Date(calYear, calMonth, d);
+    const k = dateKey(dd);
+    const p = dayPercent(k);
+    let cls = 'cal-cell' + (inPeriod(k) ? ' cyc' : '');
+    if (k === tK) cls += ' today';
+    if (k === selectedDate) cls += ' selected';
+    if (dd <= now) {
+      if (p >= 0.999) cls += ' full';
+      else if (p >= 0.6) cls += ' good';
+      else if (p > 0) cls += ' some';
+      else cls += ' none';
+    }
+    html += '<div class="' + cls + '" onclick="selectDay(\'' + k + '\')">' + d + '</div>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+function selectDay(k) {
+  selectedDate = k;
+  renderAll();
+  showPage('day');
+}
+
+/* ---------- КОЛЕСО БАЛАНСА ---------- */
+function sphereAverages() {
+  return SPHERES.map(s => {
+    const hs = state.habits.filter(h => h.sphere === s);
+    if (!hs.length) return 0;
+    let sum = 0, days = 0;
+    for (let d = 6; d >= 0; d--) {
+      const dd = new Date(); dd.setDate(dd.getDate() - d);
+      const e = state.entries[dateKey(dd)] || {};
+      sum += hs.filter(h => e[h.id]).length / hs.length;
+      days++;
+    }
+    return days ? sum / days : 0;
+  });
+}
+function drawWheel() {
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2 + 8, R = Math.min(W, H) / 2 - 58;
+  ctx.clearRect(0, 0, W, H);
+  const n = SPHERES.length;
+  const angle = i => -Math.PI / 2 + i * 2 * Math.PI / n;
+
+  ctx.lineWidth = 1;
+  for (let g = 1; g <= 4; g++) {
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const a = angle(i % n), r = R * g / 4;
+      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#e3e8e2'; ctx.stroke();
+  }
+  ctx.font = '13px -apple-system, Segoe UI, Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    const a = angle(i);
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
+    ctx.strokeStyle = '#e3e8e2'; ctx.stroke();
+    ctx.fillStyle = '#4a5f52';
+    ctx.fillText(SPHERES[i], cx + (R + 30) * Math.cos(a), cy + (R + 30) * Math.sin(a));
+  }
+
+  const vals = sphereAverages();
+
+  const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, R);
+  grad.addColorStop(0, 'rgba(143, 224, 196, 0.45)');
+  grad.addColorStop(1, 'rgba(124, 154, 134, 0.30)');
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const v = Math.max(0.03, vals[i % n]);
+    const a = angle(i % n), r = R * v;
+    const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.strokeStyle = '#5f8a6e'; ctx.lineWidth = 2.5; ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(0.03, vals[i]);
+    const a = angle(i), r = R * v;
+    ctx.beginPath();
+    ctx.arc(cx + r * Math.cos(a), cy + r * Math.sin(a), 5, 0, Math.PI * 2);
+    ctx.fillStyle = sphereColor(SPHERES[i]);
+    ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  const lg = document.getElementById('wheelLegend');
+  lg.innerHTML = SPHERES.map((s, i) => {
+    const pct = Math.round(vals[i] * 100);
+    return '<span class="chip"><span class="dot" style="background:' + sphereColor(s) + '"></span>' +
+      s + ': <b style="color:' + sphereColor(s) + '">&nbsp;' + pct + '%</b></span>';
+  }).join('');
+}
+
+/* ---------- РЕЗЕРВНЫЕ КОПИИ ---------- */
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup_habits_' + todayKey() + '.json';
+  a.click();
+}
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    try {
+      const s = JSON.parse(reader.result);
+      if (!s || !Array.isArray(s.habits) || !s.entries) throw new Error('bad');
+      if (!confirm('Заменить текущие данными из файла?')) return;
+      if (!s.weekGoals) s.weekGoals = {};
+      if (!s.dayTasks) s.dayTasks = {};
+      state = s; save(); renderAll();
+    } catch (e) { alert('Не удалось прочитать файл: это не резервная копия.'); }
+  };
+  reader.readAsText(file);
+}
+function wipeAll() {
+  if (!confirm('Точно стереть ВСЕ данные? Отменить будет нельзя. Сначала лучше скачать копию.')) return;
+  state = { habits: [], entries: {}, weekGoals: {}, dayTasks: {}, wellbeing: {}, steps: {}, stepGoal: 8000, cycle: { start: null, length: 28, period: 5 } };
+  save(); renderAll();
+}
+
+
+/* ---------- САМОЧУВСТВИЕ ---------- */
+const ENERGY_EMOJI = ['🥱','😴','😐','🙂','😊','⚡','🔋','🔥','💪','🚀'];
+const MOOD_EMOJI = ['😞','😔','😕','😐','🙂','😊','😃','😄','🤩','🥰'];
+function wbColor(v) {
+  return v <= 3 ? '#e88c7c' : v <= 6 ? '#e8b73a' : v <= 8 ? '#7fc06e' : '#2e8b74';
+}
+function setWell(kind, v) {
+  const k = todayKey();
+  const w = (state.wellbeing || {})[k] || {};
+  if (kind === 'energy') w.e = v; else w.m = v;
+  state.wellbeing[k] = w;
+  save(); renderAll();
+}
+function renderScale(id, val, kind) {
+  let html = '';
+  for (let v = 1; v <= 10; v++) {
+    html += '<button type="button" class="wb-btn' + (v === val ? ' on' : '') + '"' +
+      (v === val ? ' style="background:' + wbColor(v) + '"' : '') +
+      ' onclick="setWell(\'' + kind + '\',' + v + ')" title="' + v + ' из 10">' + v + '</button>';
+  }
+  document.getElementById(id).innerHTML = html;
+  document.getElementById(id + 'Emoji').textContent =
+    val ? (kind === 'energy' ? ENERGY_EMOJI[val - 1] : MOOD_EMOJI[val - 1]) : '✨';
+}
+function renderWellbeing() {
+  const k = todayKey();
+  const w = (state.wellbeing || {})[k] || {};
+  renderScale('wbEnergy', w.e || 0, 'energy');
+  renderScale('wbMood', w.m || 0, 'mood');
+  const yk = dateKey(new Date(Date.now() - 86400000));
+  const wy = (state.wellbeing || {})[yk] || {};
+  document.getElementById('wbEnergyHint').textContent = wy.e ? 'вчера: ' + wy.e + ' из 10' : 'выбери цифру от 1 до 10';
+  document.getElementById('wbMoodHint').textContent = wy.m ? 'вчера: ' + wy.m + ' из 10' : 'выбери цифру от 1 до 10';
+}
+
+/* ---------- ШАГИ ---------- */
+function stepColor(p) {
+  if (p >= 1) return '#2e8b74';
+  if (p >= 0.8) return '#7fc06e';
+  if (p >= 0.55) return '#e8b73a';
+  if (p >= 0.3) return '#f2913d';
+  if (p > 0) return '#f2a09b';
+  return '#c9d2c9';
+}
+var stepSel = null;
+function pickStepDay(k) {
+  if (!k) return;
+  stepSel = k;
+  save(); renderAll();
+}
+function setSteps(ev) {
+  ev.preventDefault();
+  const v = parseInt(document.getElementById('stepsInput').value) || 0;
+  const day = stepSel || todayKey();
+  if (v >= 0) { state.steps[day] = v; save(); renderAll(); }
+  document.getElementById('stepsInput').value = '';
+}
+function setStepGoal(ev) {
+  ev.preventDefault();
+  const v = parseInt(document.getElementById('goalInput').value) || 0;
+  if (v >= 1000 && v <= 50000) { state.stepGoal = v; save(); renderAll(); }
+  document.getElementById('goalInput').value = '';
+}
+function renderSteps() {
+  const t = stepSel || todayKey();
+  const sub = document.getElementById('stepsSubLbl');
+  if (sub) sub.textContent = (t === todayKey() ? 'сегодня' : fmtShort(t));
+  const di = document.getElementById('stepDate');
+  if (di && di.value !== t) di.value = t;
+  const n = (state.steps || {})[t] || 0;
+  const goal = state.stepGoal || 8000;
+  const p = goal ? n / goal : 0;
+  const col = stepColor(p);
+  document.getElementById('stepsRing').style.background =
+    'conic-gradient(' + col + ' ' + Math.round(Math.min(p, 1) * 360) + 'deg, #e8ede6 0deg)';
+  const numEl = document.getElementById('stepsNum');
+  numEl.textContent = n.toLocaleString('ru-RU');
+  numEl.style.color = col;
+  document.getElementById('stepsPct').textContent = Math.round(p * 100) + '%';
+  document.getElementById('stepsGoalLbl').textContent = goal.toLocaleString('ru-RU');
+  let html = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
+    const k = dateKey(d);
+    const v = (state.steps || {})[k] || 0;
+    const pp = goal ? v / goal : 0;
+    html += '<div class="sbar-col' + (k === t ? ' sel' : '') + '" onclick="pickStepDay(\'' + k + '\')" style="cursor:pointer;" title="' + fmtShort(k) + ': ' + v.toLocaleString('ru-RU') + ' шагов · нажми, чтобы выбрать день">' +
+      '<div class="sbar-track"><div class="sbar-fill" style="height:' + Math.max(4, Math.min(pp, 1) * 100) + '%;background:' + stepColor(pp) + '"></div></div>' +
+      '<div class="sbar-day">' + DOW_SHORT[(d.getDay() + 6) % 7] + '</div></div>';
+  }
+  document.getElementById('stepsBars').innerHTML = html;
+}
+
+/* ---------- ЦИКЛ ---------- */
+const PHASES = {
+  m: { name: 'Менструальная фаза', emoji: '🌙', cls: 'ph-m', recs: [
+    'Организму нужен отдых — снизь темп и не требуй от себя рекордов.',
+    'Тёплое питьё и еда с железом: гречка, шпинат, красное мясо, бобы, гранат.',
+    'Лучшее движение сейчас — растяжка, прогулки, спокойная йога.',
+    'Тёплая грелка и сон 8+ часов работают лучше любых подвигов.'
+  ]},
+  f: { name: 'Фолликулярная фаза', emoji: '🌱', cls: 'ph-f', recs: [
+    'Энергия набирает обороты — время силовых тренировок и новых начинаний.',
+    'Планируй на эти дни сложные задачи, важные встречи и проекты.',
+    'В рационе — белок, свежие овощи и зелень.',
+    'Отличный период, чтобы учиться чему-то новому.'
+  ]},
+  o: { name: 'Овуляторная фаза', emoji: '☀️', cls: 'ph-o', recs: [
+    'Пик энергии и лёгкости в общении — время для переговоров, презентаций и смелых идей.',
+    'Кардио и активные тренировки даются особенно легко.',
+    'Пей достаточно воды и выбирай лёгкую пищу.',
+    'Суставы и связки сейчас чувствительнее — разминайся тщательнее.'
+  ]},
+  l: { name: 'Лютеиновая фаза', emoji: '🍂', cls: 'ph-l', recs: [
+    'Энергия постепенно снижается — смени интенсивные тренировки на спокойные.',
+    'Магний и витамин B6 (орехи, бананы, тёмный шоколад, рыба) смягчают тягу к сладкому и перепады настроения.',
+    'Тёплые ванны, дыхательные практики и ранний сон — твоя поддержка.',
+    'Ближе к концу фазы не нагружай себя: оставь время на заботу о себе.'
+  ]}
+};
+function cycleInfo() {
+  const c = state.cycle;
+  if (!c || !c.start) return null;
+  const len = Math.min(45, Math.max(20, c.length || 28));
+  const per = Math.min(10, Math.max(1, c.period || 5));
+  const s = fromKey(c.start);
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const diff = Math.round((now - s) / 86400000);
+  if (diff < 0) return null;
+  const day = (diff % len) + 1;
+  const ovu = len - 14;
+  let key;
+  if (day <= per) key = 'm';
+  else if (day <= ovu - 2) key = 'f';
+  else if (day <= ovu + 1) key = 'o';
+  else key = 'l';
+  const nextDate = new Date(s);
+  nextDate.setDate(nextDate.getDate() + (Math.floor(diff / len) + 1) * len);
+  const daysLeft = Math.round((nextDate - now) / 86400000);
+  return { day, len, per, ovu, key, phase: PHASES[key].name, emoji: PHASES[key].emoji,
+    cls: PHASES[key].cls, prog: day / len, next: nextDate, daysLeft };
+}
+function inPeriod(k) {
+  const c = state.cycle;
+  if (!c || !c.start) return false;
+  const per = Math.min(10, Math.max(1, c.period || 5));
+  const len = Math.min(45, Math.max(20, c.length || 28));
+  const diff = Math.round((fromKey(k) - fromKey(c.start)) / 86400000);
+  if (diff < 0) return false;
+  return (diff % len) < per;
+}
+function pluralDays(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'день';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
+  return 'дней';
+}
+function setInputIfFree(id, val) {
+  const el = document.getElementById(id);
+  if (el && document.activeElement !== el) el.value = val;
+}
+function saveCycle(ev) {
+  ev.preventDefault();
+  const st = document.getElementById('cycleStart').value;
+  const len = parseInt(document.getElementById('cycleLen').value) || 28;
+  const per = parseInt(document.getElementById('cyclePeriod').value) || 5;
+  state.cycle = { start: st || null, length: len, period: per };
+  save(); renderAll();
+}
+function renderCycle() {
+  const c = state.cycle || { start: null, length: 28, period: 5 };
+  setInputIfFree('cycleStart', c.start || '');
+  setInputIfFree('cycleLen', c.length || 28);
+  setInputIfFree('cyclePeriod', c.period || 5);
+  const ci = cycleInfo();
+  const ban = document.getElementById('cycleBanner');
+  const rec = document.getElementById('cycleRecs');
+  const tl = document.getElementById('cycleTimeline');
+  const nx = document.getElementById('cycleNext');
+  if (!ci) {
+    ban.innerHTML = '<div class="note">Укажи дату первого дня последней менструации — и здесь появятся фаза, рекомендации и прогноз.</div>';
+    rec.innerHTML = ''; tl.innerHTML = ''; nx.innerHTML = '';
+    return;
+  }
+  const P = PHASES[ci.key];
+  ban.innerHTML = '<div class="phase-banner ' + P.cls + '">' +
+    '<h3>' + P.emoji + ' ' + ci.phase + '</h3>' +
+    '<div class="ph-sub">День цикла ' + ci.day + ' из ' + ci.len + '</div>' +
+    '<div class="ph-bar"><div style="width:' + Math.round(ci.prog * 100) + '%"></div></div></div>';
+  rec.innerHTML = '<ul class="rec-list">' + P.recs.map(r => '<li>' + r + '</li>').join('') + '</ul>';
+  const per = ci.per, len = ci.len, ovu = ci.ovu;
+  const wM = per / len * 100;
+  const wF = Math.max(0, ovu - 2 - per) / len * 100;
+  const wO = 3 / len * 100;
+  const wL = Math.max(0, len - ovu - 1) / len * 100;
+  tl.innerHTML = '<div class="cyc-tl"><div class="cyc-tl-bar">' +
+    '<span style="width:' + wM + '%;background:#d66a8c;"></span>' +
+    '<span style="width:' + wF + '%;background:#7fc06e;"></span>' +
+    '<span style="width:' + wO + '%;background:#f2913d;"></span>' +
+    '<span style="width:' + wL + '%;background:#a06ee1;"></span>' +
+    '<div class="cyc-marker" style="left:' + (ci.day / len * 100) + '%"></div></div>' +
+    '<div class="cyc-tl-legend">' +
+    '<span class="chip"><span class="dot" style="background:#d66a8c"></span>менструация</span>' +
+    '<span class="chip"><span class="dot" style="background:#7fc06e"></span>фолликулярная</span>' +
+    '<span class="chip"><span class="dot" style="background:#f2913d"></span>овуляция</span>' +
+    '<span class="chip"><span class="dot" style="background:#a06ee1"></span>лютеиновая</span>' +
+    '</div></div>';
+  nx.innerHTML = '<div class="cyc-next">📅 Следующая менструация — <b>' + fmtDate(dateKey(ci.next)) + '</b> (через ' + ci.daysLeft + ' ' + pluralDays(ci.daysLeft) + ')</div>';
+}
+function renderCycleMini() {
+  const el = document.getElementById('cycleMini');
+  const ci = cycleInfo();
+  if (!ci) {
+    el.innerHTML = '<div class="note">Укажи дату последней менструации — и здесь появится текущая фаза.</div>';
+    return;
+  }
+  const P = PHASES[ci.key];
+  el.innerHTML = '<div class="mini-phase">' + P.emoji + ' <b>' + ci.phase + '</b></div>' +
+    '<div class="note" style="margin:0 0 8px;">день ' + ci.day + ' из ' + ci.len + ' · до следующей ' + ci.daysLeft + ' ' + pluralDays(ci.daysLeft) + '</div>' +
+    '<div class="progress-track" style="margin:0;"><div class="progress-fill" style="width:' + Math.round(ci.prog * 100) + '%;background:linear-gradient(90deg,#f2a4c0,#c05a80);"></div></div>';
+}
+
+/* ---------- ЗАПУСК ---------- */
+
+/* =================== v5: очки, уровни, достижения, новые разделы =================== */
+function migrateState() {
+  if (!state.workouts) state.workouts = [];
+  if (!state.theme) state.theme = 'summer';
+  if (!state.wellbeing) state.wellbeing = {};
+  if (!state.steps) state.steps = {};
+  if (!state.stepGoal) state.stepGoal = 8000;
+  if (!state.cycle) state.cycle = { start: null, length: 28, period: 5 };
+  if (!state.ach) state.ach = {};
+  if (!state.focus) state.focus = {};
+  if (!state.learning) state.learning = [];
+  if (!state.learned) state.learned = {};
+  if (!state.ygoals) state.ygoals = [];
+  if (!state.reasons) state.reasons = {};
+  if (!state.body) state.body = { water: {}, sleep: {}, weight: {} };
+  if (!state.body.water) state.body.water = {};
+  if (!state.body.sleep) state.body.sleep = {};
+  if (!state.body.weight) state.body.weight = {};
+  if (!state.waterGoal) state.waterGoal = 8;
+  if (!state.expenses) state.expenses = {};
+  if (!state.cats) state.cats = ['Продукты','Кафе','Транспорт','Дом','Здоровье','Развлечения','Обучение','Другое'];
+  NEW_CATS.forEach(c => { if (state.cats.indexOf(c) < 0) state.cats.push(c); });
+  if (!state.body.measures) state.body.measures = {};
+  Object.keys(state.body.weight).sort().forEach(k => { const mk = k.slice(0, 7); state.body.measures[mk] = state.body.measures[mk] || {}; if (state.body.measures[mk].weight == null) state.body.measures[mk].weight = state.body.weight[k]; });
+  if (!state.saving) state.saving = { name: '', goal: 0, saved: 0 };
+  if (!state.gratitude) state.gratitude = {};
+  if (!state.wishlist) state.wishlist = [];
+  if (!state.ideas) state.ideas = [];
+  if (!state.holidays) state.holidays = [];
+}
+
+function fmtNum(n) { return (n || 0).toLocaleString('ru-RU'); }
+function fmtMoney(n) { return (Math.round((n || 0) * 100) / 100).toLocaleString('ru-RU') + ' ₽'; }
+function plural(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return n + ' день';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return n + ' дня';
+  return n + ' дней';
+}
+
+/* ---------- очки и уровни ---------- */
+const LEVELS = [
+  { n: 'Росток', e: '🌱', need: 0 },
+  { n: 'Проросток', e: '🌿', need: 300 },
+  { n: 'Молодое дерево', e: '🪴', need: 700 },
+  { n: 'Дуб', e: '🌳', need: 1200 },
+  { n: 'Садовница', e: '🧑‍🌾', need: 1800 },
+  { n: 'Сад', e: '🌺', need: 2600 },
+  { n: 'Роща', e: '🍃', need: 3500 },
+  { n: 'Лес', e: '🌲', need: 4600 },
+  { n: 'Вершина', e: '🏔️', need: 6000 }
+];
+function computePoints() {
+  let pts = 0;
+  const ids = new Set(state.habits.map(h => h.id));
+  for (const k in state.entries) {
+    const e = state.entries[k];
+    for (const h in e) if (e[h] && ids.has(h)) pts += 10;
+    if (dayPercent(k) >= 1) pts += 20;
+  }
+  for (const k in (state.dayTasks || {})) (state.dayTasks[k] || []).forEach(x => { if (x.done) pts += 5; });
+  for (const k in (state.weekGoals || {})) (state.weekGoals[k] || []).forEach(g => { if (g.done) pts += 15; });
+  for (const k in (state.steps || {})) if (state.steps[k] >= (state.stepGoal || 8000)) pts += 10;
+  for (const k in (state.gratitude || {})) { const g = state.gratitude[k]; if (g && (g.a || g.b || g.c)) pts += 5; }
+  for (const k in (state.learned || {})) if ((state.learned[k] || '').trim()) pts += 10;
+  (state.learning || []).forEach(it => {
+    if (it.status === 'done') pts += 40;
+    else if (it.total) pts += Math.round(40 * (it.done || 0) / it.total);
+  });
+  return pts;
+}
+function levelInfo() {
+  const pts = computePoints();
+  let idx = 0;
+  for (let i = 0; i < LEVELS.length; i++) if (pts >= LEVELS[i].need) idx = i;
+  const cur = LEVELS[idx], next = LEVELS[idx + 1] || null;
+  const pct = next ? Math.round((pts - cur.need) / (next.need - cur.need) * 100) : 100;
+  return { pts, idx, cur, next, pct };
+}
+function levelHTML(L) {
+  let html = '<span class="lvl-badge">' + L.cur.e + ' Уровень ' + (L.idx + 1) + ' — ' + L.cur.n + '</span>' +
+    '<span class="lvl-pts">✨ ' + fmtNum(L.pts) + ' ' + pluralPts(L.pts) + '</span>';
+  if (L.next) html += '<div class="lvl-bar"><div class="lvl-fill" style="width:' + L.pct + '%"></div></div>' +
+    '<div class="lvl-hint">до уровня «' + L.next.n + '» осталось ' + fmtNum(L.next.need - L.pts) + ' очков</div>';
+  return html;
+}
+function pluralPts(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'очко';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return 'очка';
+  return 'очков';
+}
+function renderLevel() {
+  const L = levelInfo();
+  const el = document.getElementById('lvlLine');
+  if (el) el.innerHTML = levelHTML(L);
+  const el2 = document.getElementById('lvlCard');
+  if (el2) el2.innerHTML = levelHTML(L);
+}
+
+/* ---------- достижения ---------- */
+function achCtx() {
+  const st = streaks();
+  let perfect = 0, totalDays = 0;
+  for (const k in state.entries) { totalDays++; if (dayPercent(k) >= 1) perfect++; }
+  const learningDone = (state.learning || []).filter(i => i.status === 'done').length;
+  let d = new Date(); d.setHours(0, 0, 0, 0);
+  const sGoal = state.stepGoal || 8000;
+  let sStreak = 0;
+  if (!((state.steps || {})[dateKey(d)] >= sGoal)) d.setDate(d.getDate() - 1);
+  while ((state.steps || {})[dateKey(d)] >= sGoal) { sStreak++; d.setDate(d.getDate() - 1); }
+  d = new Date(); d.setHours(0, 0, 0, 0);
+  const wGoal = state.waterGoal || 8;
+  let wStreak = 0;
+  if (!(((state.body || {}).water || {})[dateKey(d)] >= wGoal)) d.setDate(d.getDate() - 1);
+  while (((state.body || {}).water || {})[dateKey(d)] >= wGoal) { wStreak++; d.setDate(d.getDate() - 1); }
+  const learnedCount = Object.keys(state.learned || {}).filter(k => (state.learned[k] || '').trim()).length;
+  const gratDays = Object.keys(state.gratitude || {}).filter(k => { const g = state.gratitude[k]; return g && (g.a || g.b || g.c); }).length;
+  const yearDone = (state.ygoals || []).filter(g => g.steps.length && g.steps.every(s => s.done)).length;
+  const avgs = sphereAverages();
+  const allOk = SPHERES.every((s, i) => avgs[i] >= 0.6) && state.habits.length > 0;
+  const monthsActive = new Set(Object.keys(state.entries).map(k => k.slice(0, 7))).size;
+  return { streak: st.current, best: st.best, perfect, totalDays, learningDone, sStreak, wStreak, learnedCount, gratDays, yearDone, allOk, monthsActive, pts: computePoints() };
+}
+const ACHS = [
+  { id: 'first', ic: '🌱', t: 'Первый шаг', d: 'первая отметка привычки', c: c => c.totalDays >= 1 },
+  { id: 'streak7', ic: '🔥', t: 'Неделя силы', d: '7 дней подряд', c: c => c.streak >= 7 || c.best >= 7 },
+  { id: 'streak30', ic: '🌋', t: 'Месяц привычки', d: '30 дней подряд', c: c => c.streak >= 30 || c.best >= 30 },
+  { id: 'perfect', ic: '💯', t: 'Идеальный день', d: 'все привычки за день', c: c => c.perfect >= 1 },
+  { id: 'perfect10', ic: '👑', t: '10 идеальных дней', d: 'и это только начало', c: c => c.perfect >= 10 },
+  { id: 'pts1000', ic: '💎', t: '1000 очков', d: 'уверенный рост', c: c => c.pts >= 1000 },
+  { id: 'pts5000', ic: '🏆', t: '5000 очков', d: 'ты машина!', c: c => c.pts >= 5000 },
+  { id: 'read1', ic: '📚', t: 'Первая книга', d: 'завершено в развитии', c: c => c.learningDone >= 1 },
+  { id: 'read5', ic: '🎓', t: 'Пять трофеев', d: '5 завершённых книг и курсов', c: c => c.learningDone >= 5 },
+  { id: 'steps7', ic: '🚶‍♀️', t: 'Шагомер недели', d: '7 дней по цели шагов', c: c => c.sStreak >= 7 },
+  { id: 'learned10', ic: '📝', t: 'Копилка знаний', d: '10 записей «что узнала»', c: c => c.learnedCount >= 10 },
+  { id: 'grat14', ic: '🙏', t: 'Тёплое сердце', d: '14 дней благодарностей', c: c => c.gratDays >= 14 },
+  { id: 'year1', ic: '🎯', t: 'Цель года!', d: 'большая цель закрыта', c: c => c.yearDone >= 1 },
+  { id: 'wheel', ic: '🌈', t: 'Полное колесо', d: 'все сферы ≥ 60%', c: c => c.allOk },
+  { id: 'month2', ic: '🗓️', t: 'Два месяца в пути', d: 'отметки в 2 месяцах', c: c => c.monthsActive >= 2 }
+];
+function checkAch() {
+  const ctx = achCtx();
+  let changed = false;
+  ACHS.forEach(a => { if (a.c(ctx) && !state.ach[a.id]) { state.ach[a.id] = todayKey(); changed = true; } });
+  if (changed) save();
+  return ctx;
+}
+function renderAch() {
+  const el = document.getElementById('achGrid');
+  if (el) {
+    let html = '';
+    ACHS.forEach(a => {
+      const un = state.ach[a.id];
+      html += '<div class="ach' + (un ? '' : ' locked') + '" title="' + (un ? 'Получено ' + fmtShort(un) : 'Пока не открыто') + '">' +
+        '<div class="ach-ic">' + a.ic + '</div><b>' + a.t + '</b><small>' + a.d + '</small></div>';
+    });
+    el.innerHTML = html;
+  }
+  const cnt = Object.keys(state.ach || {}).length;
+  const c = document.getElementById('achCount');
+  if (c) c.textContent = cnt + ' из ' + ACHS.length + ' открыто';
+}
+
+/* ---------- фокус дня ---------- */
+const QUOTES = [
+  'Маленькие шаги каждый день — вот секрет больших перемен.',
+  'Ты не обязана быть идеальной — ты обязана быть в движении.',
+  'Дисциплина — это выбор между тем, чего хочется сейчас, и тем, чего хочется больше всего.',
+  'Лучшее время начать было вчера. Второе лучшее — сейчас.',
+  'Сравнивай себя не с другими, а с собой месяц назад.',
+  'Важен прогресс, а не идеальность.',
+  'Один день ничего не решает. Каждый день решает всё.',
+  'Сначала скучная рутина, потом незаметный рост, потом — результаты.',
+  'Устала — отдохни. Сдаваться — не нужно.',
+  'Мотивация приходит, когда уже начала действовать.',
+  'Мечта без плана остаётся мечтой. С планом — это цель.',
+  'Каждый пропущенный день — просто день. Начни снова.',
+  'Твой будущий ты благодарит тебя за сегодня.',
+  'Делай сегодня то, за что спасибо завтрашней тебе.',
+  'Не ждите вдохновения — начинайте, и оно догонит вас.',
+  'Рост тихий и незаметный. А потом вдруг — видно всем.'
+];
+function renderFocus() {
+  const el = document.getElementById('focusCard');
+  if (!el) return;
+  const t = todayKey();
+  const f = (state.focus || {})[t] || {};
+  const now = new Date();
+  const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  const quote = QUOTES[doy % QUOTES.length];
+  let html = '<div class="quote">💬 ' + esc(quote) + '</div>';
+  if (f.text) {
+    html += '<div class="focus-row"><input type="checkbox" style="width:18px;height:18px;" ' + (f.done ? 'checked' : '') + ' onchange="toggleFocusMain()">' +
+      '<span class="' + (f.done ? 'strike' : '') + '">' + esc(f.text) + '</span></div>' +
+      (f.done ? '<div class="ok-note" style="margin-top:8px;">🎉 Главный фокус закрыт — день засчитан!</div>' : '');
+  }
+  html += '<form class="add-form" style="margin-top:12px;" onsubmit="setFocus(event)">' +
+    '<input id="focusInput" placeholder="' + (f.text ? 'Другая задача дня...' : 'Главная задача на сегодня...') + '" maxlength="120">' +
+    '<button class="btn' + (f.text ? ' secondary' : '') + '" type="submit">' + (f.text ? 'Заменить' : 'Записать') + '</button></form>';
+  el.innerHTML = html;
+}
+function setFocus(ev) {
+  ev.preventDefault();
+  const v = document.getElementById('focusInput').value.trim();
+  if (!v) return;
+  state.focus[todayKey()] = { text: v, done: false };
+  save(); renderAll();
+}
+function toggleFocusMain() {
+  const t = todayKey();
+  const f = (state.focus || {})[t];
+  if (!f) return;
+  f.done = !f.done;
+  save(); renderAll();
+}
+function saveReason(v) {
+  state.reasons[todayKey()] = v.trim();
+  save();
+}
+function renderReason() {
+  const el = document.getElementById('reasonInput');
+  if (el && document.activeElement !== el) el.value = (state.reasons || {})[todayKey()] || '';
+}
+
+/* ---------- развитие ---------- */
+const LEARN_TYPES = { 'Книга': '📖', 'Курс': '🎓', 'Навык': '🛠️', 'Статья': '📄' };
+function addLearning(ev) {
+  ev.preventDefault();
+  const name = document.getElementById('learnName').value.trim();
+  const type = document.getElementById('learnType').value;
+  const total = parseInt(document.getElementById('learnTotal').value) || 0;
+  if (!name) return;
+  state.learning.push({ id: uid(), name: name, type: type, total: total, done: 0, status: 'active' });
+  document.getElementById('learnName').value = '';
+  document.getElementById('learnTotal').value = '';
+  save(); renderAll();
+}
+function learnStep(id, delta) {
+  const it = state.learning.find(x => x.id === id);
+  if (!it) return;
+  it.done = Math.max(0, it.done + delta);
+  if (it.total && it.done >= it.total) it.status = 'done';
+  else if (it.status === 'done') it.status = 'active';
+  save(); renderAll();
+}
+function learnToggle(id) {
+  const it = state.learning.find(x => x.id === id);
+  if (!it) return;
+  it.status = it.status === 'done' ? 'active' : 'done';
+  save(); renderAll();
+}
+function deleteLearning(id) {
+  state.learning = state.learning.filter(x => x.id !== id);
+  save(); renderAll();
+}
+function learnProgress(it) {
+  if (it.status === 'done') return 100;
+  return it.total ? Math.round(it.done / it.total * 100) : 0;
+}
+function renderGrowth() {
+  const el = document.getElementById('growthList');
+  if (el) {
+    if (!state.learning.length) {
+      el.innerHTML = '<div class="empty">Пока ничего не добавлено. Добавь книгу, курс или навык — и двигайся по шагам.</div>';
+    } else {
+      let html = '';
+      state.learning.forEach(it => {
+        html += '<div class="growth-row' + (it.status === 'done' ? ' done' : '') + '">' +
+          '<div class="growth-title">' + (LEARN_TYPES[it.type] || '📄') + ' <b>' + esc(it.name) + '</b>' +
+          '<span class="sphere-tag gt">' + it.type + '</span>' +
+          (it.status === 'done' ? '<span class="sphere-tag done-tag">✓ завершено</span>' : '') + '</div>' +
+          '<div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:' + learnProgress(it) + '%;background:linear-gradient(90deg,#3fa796,#7fc06e)"></div></div>' +
+          '<span class="bar-val">' + (it.total ? it.done + ' / ' + it.total : 'без шагов') + '</span></div>' +
+          '<div class="growth-btns">' +
+          (it.total ? '<button class="mini-btn" onclick="learnStep(\'' + it.id + '\',-1)">−</button>' +
+          '<button class="mini-btn" onclick="learnStep(\'' + it.id + '\',1)">+ шаг</button>' : '') +
+          '<button class="mini-btn" onclick="learnToggle(\'' + it.id + '\')">' + (it.status === 'done' ? 'вернуть в работу' : 'отметить завершённым') + '</button>' +
+          '<button class="del-btn" onclick="deleteLearning(\'' + it.id + '\')">×</button></div></div>';
+      });
+      el.innerHTML = html;
+    }
+    const act = state.learning.filter(i => i.status !== 'done').length;
+    const done = state.learning.filter(i => i.status === 'done').length;
+    let lpts = 0;
+    state.learning.forEach(it => { if (it.status === 'done') lpts += 40; else if (it.total) lpts += Math.round(40 * it.done / it.total); });
+    document.getElementById('growthKpi1').textContent = act;
+    document.getElementById('growthKpi2').textContent = done;
+    document.getElementById('growthKpi3').textContent = lpts;
+  }
+  const el2 = document.getElementById('growthMini');
+  if (el2) {
+    const act = state.learning.filter(i => i.status !== 'done');
+    if (!act.length) {
+      el2.innerHTML = '<div class="empty">Нет активных книг и курсов. Самое время начать! 📚</div>';
+    } else {
+      const it = act[0];
+      el2.innerHTML = '<div class="growth-title">' + (LEARN_TYPES[it.type] || '📄') + ' <b>' + esc(it.name) + '</b></div>' +
+        '<div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:' + learnProgress(it) + '%;background:linear-gradient(90deg,#3fa796,#7fc06e)"></div></div>' +
+        '<span class="bar-val">' + (it.total ? it.done + ' / ' + it.total : '—') + '</span></div>' +
+        (act.length > 1 ? '<div class="note">и ещё ' + (act.length - 1) + ' в работе</div>' : '');
+    }
+  }
+}
+function saveLearned() {
+  const v = document.getElementById('learnedText').value.trim();
+  state.learned[todayKey()] = v;
+  save(); renderLearned();
+}
+function renderLearned() {
+  const ta = document.getElementById('learnedText');
+  if (ta && document.activeElement !== ta) ta.value = (state.learned || {})[todayKey()] || '';
+  const el = document.getElementById('learnedList');
+  if (el) {
+    const keys = Object.keys(state.learned || {}).filter(k => (state.learned[k] || '').trim()).sort().reverse().slice(0, 10);
+    let html = '';
+    keys.forEach(k => {
+      html += '<div class="learn-row"><span class="learn-date">' + fmtShort(k) + '</span><div>' + esc(state.learned[k]) + '</div></div>';
+    });
+    el.innerHTML = html || '<div class="empty">Копилка пока пуста. Одно новое знание в день — и через год их будет 365 🙂</div>';
+  }
+  const cnt = Object.keys(state.learned || {}).filter(k => (state.learned[k] || '').trim()).length;
+  const c = document.getElementById('learnedCount');
+  if (c) c.textContent = cnt ? cnt + ' ' + (cnt % 10 === 1 && cnt % 100 !== 11 ? 'запись' : (cnt % 10 >= 2 && cnt % 10 <= 4 && (cnt % 100 < 10 || cnt % 100 >= 20) ? 'записи' : 'записей')) + ' в копилке' : 'копилка знаний';
+}
+
+/* ---------- цели года ---------- */
+function addYearGoal(ev) {
+  ev.preventDefault();
+  const t = document.getElementById('ygoalName').value.trim();
+  const s = document.getElementById('ygoalSphere').value;
+  if (!t) return;
+  state.ygoals.push({ id: uid(), title: t, sphere: s, steps: [] });
+  document.getElementById('ygoalName').value = '';
+  save(); renderAll();
+}
+function deleteYearGoal(id) { state.ygoals = state.ygoals.filter(g => g.id !== id); save(); renderAll(); }
+function addYearStep(gid, ev) {
+  ev.preventDefault();
+  const inp = document.getElementById('ystep-' + gid);
+  const t = inp.value.trim();
+  if (!t) return;
+  const g = state.ygoals.find(x => x.id === gid);
+  g.steps.push({ id: uid(), text: t, done: false });
+  save(); renderAll();
+}
+function toggleYearStep(gid, sid, val) {
+  const g = state.ygoals.find(x => x.id === gid);
+  const s = g ? g.steps.find(x => x.id === sid) : null;
+  if (s) s.done = val;
+  save(); renderAll();
+}
+function deleteYearStep(gid, sid) {
+  const g = state.ygoals.find(x => x.id === gid);
+  if (g) g.steps = g.steps.filter(x => x.id !== sid);
+  save(); renderAll();
+}
+function renderGoalsYear() {
+  const el = document.getElementById('ygoalList');
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 1), end = new Date(now.getFullYear(), 11, 31);
+  const doy = Math.floor((now - start) / 86400000) + 1;
+  const dtotal = Math.round((end - start) / 86400000) + 1;
+  const yp = Math.round(doy / dtotal * 100);
+  let doneSteps = 0, totalSteps = 0;
+  state.ygoals.forEach(g => { totalSteps += g.steps.length; doneSteps += g.steps.filter(s => s.done).length; });
+  const gp = totalSteps ? Math.round(doneSteps / totalSteps * 100) : 0;
+  const info = document.getElementById('yearInfo');
+  if (info) {
+    info.innerHTML = '<div class="bar-row"><span class="bar-lbl">Год пройден</span><div class="bar-track"><div class="bar-fill" style="width:' + yp + '%;background:linear-gradient(90deg,#a06ee1,#6b8fe3)"></div></div><span class="bar-val">' + yp + '%</span></div>' +
+      '<div class="bar-row"><span class="bar-lbl">Цели</span><div class="bar-track"><div class="bar-fill" style="width:' + gp + '%;background:linear-gradient(90deg,#7fc06e,#3fa796)"></div></div><span class="bar-val">' + doneSteps + ' / ' + totalSteps + ' шагов</span></div>' +
+      '<div class="note">' + (yp > gp ? 'День ' + doy + ' из ' + dtotal + ' — времени на цели больше, чем кажется, но шаги лучше не откладывать 🙂' : 'День ' + doy + ' из ' + dtotal + ' — ты идёшь быстрее календаря, держи темп! 🚀') + '</div>';
+  }
+  if (el) {
+    if (!state.ygoals.length) {
+      el.innerHTML = '<div class="empty">Целей года пока нет. Сформулируй одну большую — и разбей на шаги, которые можно делать по чуть-чуть.</div>';
+    } else {
+      let html = '';
+      state.ygoals.forEach(g => {
+        const c = sphereColor(g.sphere);
+        const p = g.steps.length ? Math.round(g.steps.filter(s => s.done).length / g.steps.length * 100) : 0;
+        html += '<div class="goal-card" style="border-left:4px solid ' + c + '">' +
+          '<div class="growth-title"><b>' + esc(g.title) + '</b><span class="sphere-tag" style="background:' + c + '">' + g.sphere + '</span>' +
+          '<span class="del-btn" onclick="deleteYearGoal(\'' + g.id + '\')">×</span></div>' +
+          '<div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:' + p + '%;background:' + c + '"></div></div><span class="bar-val">' + p + '%</span></div><div class="gsteps">';
+        g.steps.forEach(s => {
+          html += '<div class="task-row"><input type="checkbox" ' + (s.done ? 'checked' : '') + ' onchange="toggleYearStep(\'' + g.id + '\',\'' + s.id + '\', this.checked)">' +
+            '<label class="' + (s.done ? 'done' : '') + '">' + esc(s.text) + '</label>' +
+            '<span class="del-btn" onclick="deleteYearStep(\'' + g.id + '\',\'' + s.id + '\')">×</span></div>';
+        });
+        html += '</div><form class="add-form" onsubmit="addYearStep(\'' + g.id + '\', event)">' +
+          '<input id="ystep-' + g.id + '" placeholder="Шаг к цели...">' +
+          '<button class="btn secondary" type="submit">Добавить шаг</button></form></div>';
+      });
+      el.innerHTML = html;
+    }
+  }
+}
+
+/* ---------- обзор месяца ---------- */
+let mrYear = new Date().getFullYear(), mrMonth = new Date().getMonth();
+function mrShift(n) {
+  mrMonth += n;
+  if (mrMonth < 0) { mrMonth = 11; mrYear--; }
+  if (mrMonth > 11) { mrMonth = 0; mrYear++; }
+  renderMonthReview();
+}
+function renderMonthReview() {
+  const el = document.getElementById('monthReview');
+  if (!el) return;
+  const mm = mrYear + '-' + String(mrMonth + 1).padStart(2, '0');
+  document.getElementById('mrTitle').textContent = MONTHS[mrMonth] + ' ' + mrYear;
+  const dim = new Date(mrYear, mrMonth + 1, 0).getDate();
+  let daysMarked = 0, perfect = 0, pSum = 0, pCnt = 0, eSum = 0, eCnt = 0, mSum = 0, mCnt = 0,
+    stepsSum = 0, stepsDays = 0, waterSum = 0, waterDays = 0, gratDays = 0, learnedDays = 0;
+  let habitCnt = {}, bestDay = { p: -1, k: null };
+  for (let d = 1; d <= dim; d++) {
+    const k = mm + '-' + String(d).padStart(2, '0');
+    if (state.entries[k]) {
+      daysMarked++;
+      const p = dayPercent(k);
+      pSum += p; pCnt++;
+      if (p >= 1) perfect++;
+      if (p > bestDay.p) bestDay = { p: p, k: k };
+      state.habits.forEach(h => { if (state.entries[k][h.id]) habitCnt[h.id] = (habitCnt[h.id] || 0) + 1; });
+    }
+    const w = (state.wellbeing || {})[k];
+    if (w) { if (w.e) { eSum += w.e; eCnt++; } if (w.m) { mSum += w.m; mCnt++; } }
+    const sv = (state.steps || {})[k];
+    if (sv != null) { stepsSum += sv; stepsDays++; }
+    const wv = ((state.body || {}).water || {})[k];
+    if (wv != null) { waterSum += wv; waterDays++; }
+    const g = (state.gratitude || {})[k];
+    if (g && (g.a || g.b || g.c)) gratDays++;
+    if ((state.learned || {})[k]) learnedDays++;
+  }
+  let bestH = null, bestN = 0;
+  for (const id in habitCnt) if (habitCnt[id] > bestN) { bestN = habitCnt[id]; bestH = state.habits.find(h => h.id === id); }
+  const boxes = [
+    ['🗓️', daysMarked, 'дней с отметками'],
+    ['💯', perfect, 'идеальных дней'],
+    ['📈', pCnt ? Math.round(pSum / pCnt * 100) + '%' : '—', 'средний % привычек'],
+    ['✨', eCnt ? (eSum / eCnt).toFixed(1) : '—', 'средняя энергия'],
+    ['💫', mCnt ? (mSum / mCnt).toFixed(1) : '—', 'среднее настроение'],
+    ['👟', stepsDays ? fmtNum(Math.round(stepsSum / stepsDays)) : '—', 'шагов в день (ср.)'],
+    ['💧', waterDays ? (waterSum / waterDays).toFixed(1) : '—', 'стаканов воды (ср.)'],
+    ['🙏', gratDays, 'дней благодарности'],
+    ['📝', learnedDays, 'заметок «что узнала»']
+  ];
+  let html = '<div class="stats-grid">';
+  boxes.forEach(b => { html += '<div class="stat-box"><div class="num">' + b[1] + '</div><div class="lbl">' + b[2] + '</div></div>'; });
+  html += '</div>';
+  document.getElementById('mrStats').innerHTML = html;
+  let chart = '';
+  for (let d = 1; d <= dim; d++) {
+    const k = mm + '-' + String(d).padStart(2, '0');
+    const w = (state.wellbeing || {})[k];
+    chart += '<div class="mood-col"><div class="mood-pair">' +
+      (w && w.e ? '<div class="mood-fill e" style="height:' + Math.round(w.e * 7) + 'px" title="Энергия: ' + w.e + '"></div>' : '<div class="mood-fill empty-b"></div>') +
+      (w && w.m ? '<div class="mood-fill m" style="height:' + Math.round(w.m * 7) + 'px" title="Настроение: ' + w.m + '"></div>' : '<div class="mood-fill empty-b"></div>') +
+      '</div><div class="mood-day">' + (d % 5 === 0 ? d : '') + '</div></div>';
+  }
+  document.getElementById('mrChart').innerHTML = chart;
+  let notes = '';
+  if (bestDay.k && bestDay.p >= 1) notes += '<div class="note">🏆 Лучший день: ' + fmtShort(bestDay.k) + ' — всё выполнено на 100%. Запомни, как это было!</div>';
+  if (bestH) notes += '<div class="note">⭐ Самая стабильная привычка месяца: «' + esc(bestH.name) + '» — отмечена ' + bestN + ' раз.</div>';
+  const avg = pCnt ? pSum / pCnt : 0;
+  if (!pCnt) notes += '<div class="note">Этот месяц пока тихий — открой «Мой день» и начни с одной привычки. Маленький шаг сегодня лучше большого плана на завтра.</div>';
+  else if (avg < 0.4) notes += '<div class="note">Средний процент невысокий — попробуй сократить список привычек до самых важных. Меньше, но каждый день.</div>';
+  else if (avg >= 0.8) notes += '<div class="note">Ты в отличной форме! Попробуй добавить новую привычку или усложнить существующую 💪</div>';
+  const rs = Object.keys(state.reasons || {}).filter(k => k.startsWith(mm) && state.reasons[k]).sort();
+  if (rs.length) notes += '<div class="note">💬 Твои записи о настроении: ' + rs.slice(-3).map(k => '<i>«' + esc(state.reasons[k]) + '»</i> (' + fmtShort(k) + ')').join(', ') + '</div>';
+  document.getElementById('mrNotes').innerHTML = notes;
+}
+
+/* ---------- здоровье: сон и замеры ---------- */
+function setSleep(ev) {
+  ev.preventDefault();
+  const v = parseFloat(document.getElementById('sleepInput').value);
+  if (v > 0 && v < 24) { state.body.sleep[todayKey()] = v; document.getElementById('sleepInput').value = ''; save(); renderAll(); }
+}
+const MEAS_FIELDS = [ ['chest', 'Грудь'], ['waist', 'Талия'], ['belly', 'Живот'], ['hips', 'Бёдра'], ['weight', 'Вес'] ];
+function measMonths() {
+  const out = [];
+  const now = new Date();
+  let y = now.getFullYear(), m = now.getMonth();
+  while (y < 2028) {
+    out.push(y + '-' + String(m + 1).padStart(2, '0'));
+    m++; if (m > 11) { m = 0; y++; }
+  }
+  return out;
+}
+function updateMeasure(el, mk, f) {
+  if (!state.body.measures) state.body.measures = {};
+  if (!state.body.measures[mk]) state.body.measures[mk] = {};
+  const v = parseFloat(el.value);
+  if (!isNaN(v)) state.body.measures[mk][f] = v; else delete state.body.measures[mk][f];
+  save(); renderMonthTiles(); renderMeasures();
+}
+function renderMeasures() {
+  const el = document.getElementById('measTable');
+  if (!el) return;
+  if (!state.body.measures) state.body.measures = {};
+  const ms = measMonths();
+  const nowMK = todayKey().slice(0, 7);
+  let html = '<thead><tr><th>Месяц</th><th>Грудь, см</th><th>Талия, см</th><th>Живот, см</th><th>Бёдра, см</th><th>Вес, кг</th><th>Вес ±</th></tr></thead><tbody>';
+  ms.forEach((mk, idx) => {
+    const parts = mk.split('-').map(Number);
+    const mrec = state.body.measures[mk] || {};
+    const prev = idx > 0 ? (state.body.measures[ms[idx - 1]] || {}) : null;
+    let dd = '<span class="meas-none">—</span>';
+    if (mrec.weight != null) {
+      if (prev && prev.weight != null) {
+        const dv = +(mrec.weight - prev.weight).toFixed(1);
+        dd = '<span class="meas-delta ' + (dv > 0 ? 'up' : dv < 0 ? 'down' : 'flat') + '">' + (dv > 0 ? '+' : '') + dv + '</span>';
+      } else dd = '<span class="meas-flat">старт</span>';
+    }
+    html += '<tr' + (mk === nowMK ? ' class="meas-now"' : '') + '><td class="meas-month">' + MONTHS[parts[1] - 1] + ' ' + parts[0] + '</td>' +
+      MEAS_FIELDS.map(f => '<td><input type="number" step="0.1" min="0" max="300" value="' + (mrec[f[0]] != null ? mrec[f[0]] : '') + '" onchange="updateMeasure(this,\'' + mk + '\',\'' + f[0] + '\')" placeholder="—"></td>').join('') +
+      '<td class="meas-delta-cell">' + dd + '</td></tr>';
+  });
+  html += '</tbody>';
+  el.innerHTML = html;
+}
+function sleepColor(v) { return v >= 8 ? '#7fc06e' : v >= 6 ? '#e8b73a' : '#e05d5d'; }
+function renderBody() {
+  let sbars = '', sSum = 0, sCnt = 0;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    const k = dateKey(d);
+    const v = (state.body.sleep || {})[k];
+    if (v != null) { sSum += v; sCnt++; }
+    const pp = v ? Math.min(v / 10, 1) : 0;
+    sbars += '<div class="sbar-col" title="' + fmtShort(k) + ': ' + (v != null ? v + ' ч' : 'нет данных') + '">' +
+      '<div class="sbar-track"><div class="sbar-fill" style="height:' + Math.max(4, pp * 100) + '%;background:' + (v != null ? sleepColor(v) : '#eef3ec') + '"></div></div>' +
+      '<div class="sbar-day">' + DOW_SHORT[(d.getDay() + 6) % 7] + '</div></div>';
+  }
+  const sBarsEl = document.getElementById('sleepBars');
+  if (sBarsEl) sBarsEl.innerHTML = sbars;
+  const sAvg = document.getElementById('sleepAvg');
+  if (sAvg) {
+    sAvg.textContent = sCnt ? 'Средний сон за неделю: ' + (sSum / sCnt).toFixed(1) + ' ч' + (sSum / sCnt < 7 ? ' — попробуй лечь сегодня чуть раньше 🙂' : ' — отлично!') : 'Записывай сон — увидишь, как он связан с энергией.';
+  }
+  renderMeasures();
+}
+
+/* ---------- финансы ---------- */
+const CAT_COLORS = { 'Продукты': '#7fc06e', 'Кафе': '#e8963a', 'Транспорт': '#5b8fd9', 'Дом': '#a06ee1', 'Здоровье': '#e05d5d', 'Коммуналка': '#6ba3c9', 'Косметика': '#d96a8f', 'Одежда и аксессуары': '#9a7fd1', 'Животные': '#c98b5e', 'Связь и интернет': '#4db6ac', 'Подписки': '#8d9e5f', 'Подарки': '#e58fb1', 'Развлечения': '#e8b73a', 'Обучение': '#3fa796', 'Другое': '#8a9a90' };
+function catColor(c) { return CAT_COLORS[c] || '#8db698'; }
+function addExpense(ev) {
+  ev.preventDefault();
+  const amt = parseFloat(document.getElementById('expAmt').value);
+  const cat = document.getElementById('expCat').value;
+  const date = document.getElementById('expDate').value || todayKey();
+  const note = (document.getElementById('expNote').value || '').trim();
+  if (!(amt > 0)) return;
+  if (!state.expenses[date]) state.expenses[date] = [];
+  state.expenses[date].push({ id: uid(), cat: cat, amt: amt, note: note });
+  document.getElementById('expAmt').value = '';
+  document.getElementById('expNote').value = '';
+  save(); renderAll();
+}
+function delExpense(k, id) {
+  if (state.expenses[k]) state.expenses[k] = state.expenses[k].filter(x => x.id !== id);
+  save(); renderAll();
+}
+function monthTotals(mm) {
+  let tot = 0, cnt = 0, byCat = {};
+  for (const k in state.expenses) {
+    if (k.startsWith(mm)) state.expenses[k].forEach(x => { tot += x.amt; cnt++; byCat[x.cat] = (byCat[x.cat] || 0) + x.amt; });
+  }
+  return { tot, cnt, byCat };
+}
+function renderMoney() {
+  const t = todayKey();
+  const now = new Date();
+  const mm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const M = monthTotals(mm);
+  const todaySum = ((state.expenses || {})[t] || []).reduce((a, x) => a + x.amt, 0);
+  const el1 = document.getElementById('moneyToday');
+  if (el1) el1.textContent = fmtMoney(todaySum);
+  const el2 = document.getElementById('moneyMonth');
+  if (el2) el2.textContent = fmtMoney(M.tot);
+  const el3 = document.getElementById('moneyCnt');
+  if (el3) el3.textContent = M.cnt;
+  const bars = document.getElementById('expBars');
+  if (bars) {
+    const keys = Object.keys(M.byCat).sort((a, b) => M.byCat[b] - M.byCat[a]);
+    let html = '';
+    keys.forEach(c => {
+      const p = M.tot ? Math.round(M.byCat[c] / M.tot * 100) : 0;
+      html += '<div class="bar-row"><span class="bar-lbl">' + esc(c) + '</span><div class="bar-track"><div class="bar-fill" style="width:' + p + '%;background:' + catColor(c) + '"></div></div><span class="bar-val">' + fmtMoney(M.byCat[c]) + ' (' + p + '%)</span></div>';
+    });
+    bars.innerHTML = html || '<div class="empty">Трат в этом месяце пока нет.</div>';
+  }
+  const dn = document.getElementById('moneyDonut');
+  if (dn) {
+    const dkeys = Object.keys(M.byCat).sort((a, b) => M.byCat[b] - M.byCat[a]);
+    if (!dkeys.length) { dn.innerHTML = ''; }
+    else {
+      let off = 0, segs = '', legend = '';
+      dkeys.forEach(c => {
+        const frac = M.byCat[c] / M.tot;
+        const pct = Math.round(frac * 100);
+        segs += '<circle r="40" cx="60" cy="60" fill="none" stroke="' + catColor(c) + '" stroke-width="18" stroke-dasharray="' + (frac * 251.2).toFixed(2) + ' 251.4" transform="rotate(' + (off * 360).toFixed(2) + ' 60 60)"></circle>';
+        off += frac;
+        legend += '<div class="donut-leg"><span class="dot" style="background:' + catColor(c) + '"></span><span class="dl-name">' + esc(c) + '</span><span class="dl-val">' + pct + '% · ' + fmtMoney(M.byCat[c]) + '</span></div>';
+      });
+      dn.innerHTML = '<div class="donut-svg"><svg viewBox="0 0 120 120"><circle r="40" cx="60" cy="60" fill="none" stroke="#efe9dc" stroke-width="18"></circle>' + segs +
+        '<text x="60" y="56" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#44584a;">' + fmtMoney(M.tot) + '</text>' +
+        '<text x="60" y="70" text-anchor="middle" style="font-size:7px;fill:#8a9a90;">за месяц</text></svg></div><div class="donut-legend">' + legend + '</div>';
+    }
+  }
+  const list = document.getElementById('expList');
+  if (list) {
+    let all = [];
+    for (const k in state.expenses) state.expenses[k].forEach(x => all.push({ k: k, x: x }));
+    all.sort((a, b) => a.k < b.k ? 1 : -1);
+    all = all.slice(0, 8);
+    let html = '';
+    all.forEach(o => {
+      html += '<div class="exp-row"><span><b>' + fmtMoney(o.x.amt) + '</b> · ' + fmtShort(o.k) + (o.x.note ? ' <i class="exp-note">' + esc(o.x.note) + '</i>' : '') + '</span><span style="display:flex;gap:8px;align-items:center;"><span class="exp-cat" style="background:' + catColor(o.x.cat) + '">' + esc(o.x.cat) + '</span><span class="del-btn" onclick="delExpense(\'' + o.k + '\',\'' + o.x.id + '\')">×</span></span></div>';
+    });
+    list.innerHTML = html || '<div class="empty">Запиши первую трату — и увидишь, куда уходят деньги.</div>';
+  }
+  const mini = document.getElementById('moneyMini');
+  if (mini) {
+    mini.innerHTML = '<div class="money-mini"><span>💸 сегодня</span><b>' + fmtMoney(todaySum) + '</b></div>' +
+      '<div class="money-mini"><span>📅 за месяц</span><b>' + fmtMoney(M.tot) + '</b></div>';
+  }
+  renderSaving();
+}
+function saveSaving(ev) {
+  ev.preventDefault();
+  const name = document.getElementById('saveName').value.trim();
+  const goal = parseFloat(document.getElementById('saveGoal').value) || 0;
+  if (!name || goal <= 0) return;
+  state.saving = { name: name, goal: goal, saved: state.saving.saved || 0 };
+  save(); renderAll();
+}
+function addSavingSum(ev) {
+  ev.preventDefault();
+  const v = parseFloat(document.getElementById('saveAdd').value) || 0;
+  if (v > 0) { state.saving.saved += v; save(); renderAll(); }
+}
+function resetSaving() {
+  state.saving = { name: '', goal: 0, saved: 0 };
+  save(); renderAll();
+}
+function renderSaving() {
+  const el = document.getElementById('savingBody');
+  if (!el) return;
+  const s = state.saving || { name: '', goal: 0, saved: 0 };
+  if (!s.name || !s.goal) {
+    el.innerHTML = '<form class="add-form" onsubmit="saveSaving(event)"><input id="saveName" placeholder="На что копим? (поездка, курс, покупка...)" required><input id="saveGoal" type="number" placeholder="Сумма цели, ₽" min="1" required><button class="btn" type="submit">Создать копилку</button></form>';
+    return;
+  }
+  const p = Math.min(Math.round(s.saved / s.goal * 100), 100);
+  el.innerHTML = '<div class="growth-title"><b>💰 ' + esc(s.name) + '</b><span class="sphere-tag done-tag">' + p + '%</span></div>' +
+    '<div class="bar-row" style="margin-top:10px;"><div class="bar-track" style="height:14px;"><div class="bar-fill" style="width:' + p + '%;background:linear-gradient(90deg,#f2c14e,#7fc06e)"></div></div></div>' +
+    '<div class="note">' + fmtMoney(s.saved) + ' из ' + fmtMoney(s.goal) + (p >= 100 ? ' — цель достигнута! 🎉' : ' · осталось ' + fmtMoney(Math.max(0, s.goal - s.saved))) + '</div>' +
+    '<form class="add-form" style="margin-top:10px;" onsubmit="addSavingSum(event)"><input id="saveAdd" type="number" step="0.01" min="0" placeholder="Пополнить копилку на, ₽..." required><button class="btn" type="submit">Положить</button></form>' +
+    '<button class="btn link" style="margin-top:6px;" onclick="resetSaving()">Начать новую цель</button>';
+}
+
+/* ---------- уют: благодарности, желания, идеи, даты ---------- */
+function saveGratitude() {
+  const a = document.getElementById('gratA').value.trim();
+  const b = document.getElementById('gratB').value.trim();
+  const c = document.getElementById('gratC').value.trim();
+  if (!a && !b && !c) return;
+  state.gratitude[todayKey()] = { a: a, b: b, c: c };
+  save(); renderCozy();
+}
+function gratDaysList() {
+  return Object.keys(state.gratitude || {}).filter(k => { const x = state.gratitude[k]; return x && (x.a || x.b || x.c); });
+}
+function renderGratitude() {
+  const t = todayKey();
+  const g = (state.gratitude || {})[t] || {};
+  ['gratA', 'gratB', 'gratC'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = g[['a', 'b', 'c'][i]] || '';
+  });
+  const saved = g && (g.a || g.b || g.c);
+  const sv = document.getElementById('gratSaved');
+  if (sv) sv.textContent = saved ? '✓ записано сегодня' : '';
+  const hist = gratDaysList().sort().reverse().slice(0, 7);
+  const el = document.getElementById('gratHistory');
+  if (el) {
+    let html = '';
+    hist.forEach(k => {
+      const x = state.gratitude[k];
+      html += '<div class="learn-row"><span class="learn-date">' + fmtShort(k) + '</span><div>' + [x.a, x.b, x.c].filter(Boolean).map(esc).join(' · ') + '</div></div>';
+    });
+    el.innerHTML = html || '<div class="empty">Пока пусто. Попробуй сегодня вечером — эта практика меняет фон настроения 🙂</div>';
+  }
+  const c = document.getElementById('gratCount');
+  if (c) { const n = gratDaysList().length; c.textContent = n ? n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'день благодарности' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'дня благодарности' : 'дней благодарности')) : 'три тёплые строчки вечером'; }
+}
+function addWish(ev) {
+  ev.preventDefault();
+  const t = document.getElementById('wishInput').value.trim();
+  if (!t) return;
+  state.wishlist.push({ id: uid(), text: t, done: false });
+  document.getElementById('wishInput').value = '';
+  save(); renderCozy();
+}
+function toggleWish(id) {
+  const w = state.wishlist.find(x => x.id === id);
+  if (!w) return;
+  w.done = !w.done;
+  save(); renderCozy();
+}
+function delWish(id) { state.wishlist = state.wishlist.filter(x => x.id !== id); save(); renderCozy(); }
+function addIdea(ev) {
+  ev.preventDefault();
+  const t = document.getElementById('ideaInput').value.trim();
+  if (!t) return;
+  state.ideas.push({ id: uid(), text: t });
+  document.getElementById('ideaInput').value = '';
+  save(); renderCozy();
+}
+function delIdea(id) { state.ideas = state.ideas.filter(x => x.id !== id); save(); renderCozy(); }
+function ideaToWish(id) {
+  const it = state.ideas.find(x => x.id === id);
+  if (!it) return;
+  state.wishlist.push({ id: uid(), text: it.text, done: false });
+  state.ideas = state.ideas.filter(x => x.id !== id);
+  save(); renderCozy();
+}
+function renderWishes() {
+  const el = document.getElementById('wishList');
+  if (el) {
+    if (!state.wishlist.length) el.innerHTML = '<div class="empty">Список пуст — добавь то, о чём давно мечтаешь ✨</div>';
+    else {
+      let html = '';
+      state.wishlist.forEach(w => {
+        html += '<div class="task-row"><input type="checkbox" ' + (w.done ? 'checked' : '') + ' onchange="toggleWish(\'' + w.id + '\')">' +
+          '<label class="' + (w.done ? 'done' : '') + '">' + (w.done ? '✨ ' : '') + esc(w.text) + '</label>' +
+          '<span class="del-btn" onclick="delWish(\'' + w.id + '\')">×</span></div>';
+      });
+      el.innerHTML = html;
+    }
+  }
+  const el2 = document.getElementById('ideaList');
+  if (el2) {
+    if (!state.ideas.length) el2.innerHTML = '<div class="empty">Идей пока нет. Кидай сюда всё «когда-нибудь» — авоська не переполнится.</div>';
+    else {
+      let html = '';
+      state.ideas.forEach(it => {
+        html += '<div class="task-row"><label>' + esc(it.text) + '</label><span style="display:flex;gap:6px;align-items:center;">' +
+          '<button class="mini-btn" onclick="ideaToWish(\'' + it.id + '\')">в желания</button>' +
+          '<span class="del-btn" onclick="delIdea(\'' + it.id + '\')">×</span></span></div>';
+      });
+      el2.innerHTML = html;
+    }
+  }
+}
+function daysUntil(dateK) {
+  const d = fromKey(dateK);
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((d - t) / 86400000);
+}
+function addHoliday(ev) {
+  ev.preventDefault();
+  const n = document.getElementById('holName').value.trim();
+  const d = document.getElementById('holDate').value;
+  if (!n || !d) return;
+  state.holidays.push({ id: uid(), name: n, date: d });
+  document.getElementById('holName').value = '';
+  document.getElementById('holDate').value = '';
+  save(); renderCozy();
+}
+function delHoliday(id) { state.holidays = state.holidays.filter(x => x.id !== id); save(); renderCozy(); }
+function renderHolidays() {
+  const el = document.getElementById('holList');
+  if (!el) return;
+  const list = (state.holidays || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  if (!list.length) { el.innerHTML = '<div class="empty">Добавь дни рождения близких и свои важные даты — кабинет напомнит заранее.</div>'; return; }
+  let html = '';
+  list.forEach(h => {
+    const du = daysUntil(h.date);
+    const chip = du < 0 ? '<span class="sphere-tag" style="background:#b9c4bb">прошло</span>' :
+      du === 0 ? '<span class="sphere-tag" style="background:#e05d5d">сегодня!</span>' :
+        '<span class="sphere-tag" style="background:#8db698">через ' + plural(du) + '</span>';
+    html += '<div class="task-row"><span>🎂 ' + esc(h.name) + '</span><span style="display:flex;gap:8px;align-items:center;">' +
+      '<span class="learn-date">' + fmtShort(h.date) + '</span>' + chip +
+      '<span class="del-btn" onclick="delHoliday(\'' + h.id + '\')">×</span></span></div>';
+  });
+  el.innerHTML = html;
+}
+function renderBanner() {
+  const el = document.getElementById('holidayBanner');
+  if (!el) return;
+  const soon = (state.holidays || []).map(h => ({ h: h, du: daysUntil(h.date) })).filter(x => x.du >= 0 && x.du <= 14).sort((a, b) => a.du - b.du)[0];
+  el.innerHTML = soon ? '<div class="hol-banner">🎉 <span>' + esc(soon.h.name) + ' — ' + (soon.du === 0 ? 'уже сегодня! Не забудь поздравить 🙂' : 'совсем скоро, через ' + plural(soon.du) + '</span>') + '</div>' : '';
+}
+function renderCozy() {
+  renderGratitude();
+  renderWishes();
+  renderHolidays();
+}
+
+
+/* ---------- Задачи на день (главная) ---------- */
+function renderHomeTasks() {
+  const k = todayKey();
+  const tasks = state.dayTasks[k] || [];
+  const el = document.getElementById('homeTasksList');
+  if (!el) return;
+  if (!tasks.length) {
+    el.innerHTML = '<div class="note">Задач на сегодня нет — добавь хотя бы одну маленькую.</div>';
+  } else {
+    let h = '';
+    tasks.forEach(t => {
+      const carry = t.carriedFrom ? '<span class="carry-from">перенос с ' + fmtShort(t.carriedFrom) + '</span>' : '';
+      h += '<div class="task-row ' + (t.done ? 'done' : '') + '">' +
+        '<input type="checkbox" ' + (t.done ? 'checked' : '') + ' onchange="toggleHomeTask(\'' + t.id + '\', this.checked)">' +
+        '<span class="task-text" onclick="toggleHomeTask(\'' + t.id + '\', !isTaskDone(\'' + k + '\', \'' + t.id + '\'))">' + esc(t.text) + '</span>' +
+        carry +
+        '<button class="del-btn" title="Удалить задачу" onclick="deleteHomeTask(\'' + t.id + '\')">✕</button></div>';
+    });
+    el.innerHTML = h;
+  }
+  const done = tasks.filter(t => t.done).length;
+  document.getElementById('homeTasksCount').textContent = 'выполнено ' + done + ' из ' + tasks.length;
+}
+function addHomeTask(ev) {
+  ev.preventDefault();
+  const text = document.getElementById('newHomeTask').value.trim();
+  if (!text) return;
+  const k = todayKey();
+  if (!state.dayTasks[k]) state.dayTasks[k] = [];
+  state.dayTasks[k].push({ id: uid(), text: text, done: false });
+  document.getElementById('newHomeTask').value = '';
+  save(); renderAll();
+}
+function toggleHomeTask(id, val) {
+  const arr = state.dayTasks[todayKey()] || [];
+  const t = arr.find(x => x.id === id);
+  if (t) t.done = val;
+  save(); renderAll();
+}
+function deleteHomeTask(id) {
+  const k = todayKey();
+  state.dayTasks[k] = (state.dayTasks[k] || []).filter(t => t.id !== id);
+  save(); renderAll();
+}
+
+function renderMonthTiles() {
+  const now = new Date();
+  const y = now.getFullYear(), mm = now.getMonth();
+  const lbl = document.getElementById('mtLabel');
+  if (lbl) lbl.textContent = MONTHS[mm] + ' ' + y;
+  const days = new Date(y, mm + 1, 0).getDate();
+  let eSum = 0, eCnt = 0, mSum = 0, mCnt = 0, hSum = 0, hCnt = 0, stepSum = 0, waterSum = 0, waterCnt = 0, sleepSum = 0, sleepCnt = 0;
+  for (let dd = 1; dd <= days; dd++) {
+    const k = y + '-' + String(mm + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+    const wb = (state.wellbeing || {})[k] || {};
+    if (wb.e) { eSum += wb.e; eCnt++; }
+    if (wb.m) { mSum += wb.m; mCnt++; }
+    if (state.entries[k] && Object.keys(state.entries[k]).length) { hSum += dayPercent(k) * 100; hCnt++; }
+    if (state.steps && state.steps[k]) stepSum += state.steps[k];
+    if (state.body && state.body.sleep[k]) { sleepSum += parseFloat(state.body.sleep[k]) || 0; sleepCnt++; }
+  }
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('mtEnergy', eCnt ? (eSum / eCnt).toFixed(1) + ' / 5' : '—');
+  set('mtMood', mCnt ? (mSum / mCnt).toFixed(1) + ' / 5' : '—');
+  set('mtHabits', hCnt ? Math.round(hSum / hCnt) + '%' : '—');
+  set('mtSteps', stepSum ? stepSum.toLocaleString('ru-RU') : '—');
+  set('mtSleep', sleepCnt ? (sleepSum / sleepCnt).toFixed(1) + ' ч' : '—');
+}
+
+function renderAll() {
+  renderDate();
+  checkAch();
+  renderHome();
+  renderWeek();
+  renderHomeTasks();
+  renderTracker();
+  renderDay();
+  renderStats();
+  drawCalendar('calPage');
+  drawWheel();
+  renderManage();
+  renderWellbeing();
+  renderSteps();
+  renderCycle();
+  renderLevel();
+  renderFocus();
+  renderGrowth();
+  renderLearned();
+  renderGoalsYear();
+  renderMonthReview();
+  renderBody();
+  renderMoney();
+  renderCozy();
+  renderBanner();
+  renderReason();
+  renderAch();
+  renderMonthTiles();
+  renderTrain();
+  renderYearGrid();
+  renderYear();
+  renderMeasureChart();
+}
+renderSphereSelect();
+document.getElementById('ygoalSphere').innerHTML = SPHERES.map(s => '<option>' + s + '</option>').join('');
+document.getElementById('expCat').innerHTML = state.cats.map(c => '<option>' + c + '</option>').join('');
+document.getElementById('expDate').value = todayKey();
+renderAll();
+renderSyncUI();
+cloudAuto();
+(function () {
+  const h = location.hash.replace(/^#\//, '');
+  showPage(PAGES.indexOf(h) >= 0 ? h : 'home');
+})();
+
+
+/* ---------- СЕЗОННАЯ ТЕМА ---------- */
+function setTheme(t) {
+  state.theme = t;
+  applyTheme();
+  save(); renderAll();
+}
+function applyTheme() {
+  document.body.dataset.theme = state.theme || 'summer';
+  const sel = document.getElementById('themeSel');
+  if (sel) sel.value = state.theme || 'summer';
+}
+applyTheme();
+
+/* ---------- ТРЕНИРОВКИ ---------- */
+const W_TYPES = ['Пилатес','Растяжка','Кардио','Танцы','Силовая','С гантелями','Йога','Зал','Прогулка','Бег','Домашняя','Другое'];
+const W_ICONS = {'Пилатес':'🤸','Растяжка':'🧘','Кардио':'🔥','Танцы':'💃','Силовая':'💪','С гантелями':'🏋️‍♀️','Йога':'🪷','Зал':'🏋️','Прогулка':'🚶','Бег':'🏃','Домашняя':'🏠','Другое':'✨'};
+const W_FEEL = ['','🥲','😐','🙂','😄','🤩'];
+function addWorkout(ev) {
+  ev.preventDefault();
+  const d = document.getElementById('workDate').value || todayKey();
+  const type = document.getElementById('workType').value;
+  const mins = parseInt(document.getElementById('workMins').value) || 0;
+  const feel = parseInt(document.getElementById('workFeel').value) || 3;
+  if (!state.workouts) state.workouts = [];
+  state.workouts.push({ id: uid(), d: d, type: type, mins: mins, feel: feel });
+  state.workouts.sort((a, b) => (a.d < b.d ? -1 : 1));
+  document.getElementById('workMins').value = '';
+  save(); renderAll();
+}
+function delWorkout(id) {
+  state.workouts = (state.workouts || []).filter(w => w.id !== id);
+  save(); renderAll();
+}
+function renderTrain() {
+  const selT = document.getElementById('workType');
+  if (selT && selT.options.length < W_TYPES.length) selT.innerHTML = W_TYPES.map(t => '<option>' + t + '</option>').join('');
+  const wd = document.getElementById('workDate');
+  if (wd && !wd.value) wd.value = todayKey();
+  const ws = state.workouts || [];
+  const now = new Date();
+  const mm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const mws = ws.filter(w => w.d && w.d.startsWith(mm));
+  const e1 = document.getElementById('wCnt'); if (e1) e1.textContent = mws.length;
+  const e2 = document.getElementById('wMins'); if (e2) e2.textContent = mws.reduce((s, w) => s + (w.mins || 0), 0);
+  const e3 = document.getElementById('wAvg'); if (e3) e3.textContent = mws.length ? (mws.reduce((s, w) => s + (w.feel || 0), 0) / mws.length).toFixed(1) : '—';
+  const list = document.getElementById('workList'); if (!list) return;
+  const last = ws.slice().sort((a, b) => (a.d < b.d ? 1 : -1)).slice(0, 20);
+  list.innerHTML = last.length ? last.map(w =>
+    '<div class="work-row"><span class="work-ic">' + (W_ICONS[w.type] || '✨') + '</span>' +
+    '<div class="work-info"><b>' + esc(w.type) + '</b><span>' + fmtShort(w.d) +
+    (w.mins ? ' · ' + w.mins + ' мин' : '') + ' · ' + (W_FEEL[w.feel] || '🙂') + '</span></div>' +
+    '<button class="btn link" onclick="delWorkout(\'' + w.id + '\')">✕</button></div>'
+  ).join('') : '<div class="note">Пока пусто — запиши первую тренировку. Идея не в рекордах, а в регулярности.</div>';
+}
+
+/* ---------- ГОД В ОДНОЙ КАРТИНКЕ ---------- */
+let yearPicYear = new Date().getFullYear();
+const MON3 = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+function yearShift(n) { yearPicYear += n; renderYearGrid(); }
+function renderYearGrid() {
+  const el = document.getElementById('yearGrid'); if (!el) return;
+  const lbl = document.getElementById('yearPicLbl'); if (lbl) lbl.textContent = yearPicYear;
+  const now = todayKey();
+  let html = '';
+  for (let m = 0; m < 12; m++) {
+    const dim = new Date(yearPicYear, m + 1, 0).getDate();
+    let cells = '';
+    for (let d = 1; d <= 31; d++) {
+      if (d > dim) { cells += '<div class="yq empty"></div>'; continue; }
+      const k = yearPicYear + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      if (k > now) { cells += '<div class="yq empty"></div>'; continue; }
+      const p = dayPercent(k);
+      const cls = p >= 0.999 ? 'full' : p >= 0.6 ? 'good' : p > 0 ? 'some' : 'none';
+      const cyc = inPeriod(k) ? ' cycq' : '';
+      cells += '<div class="yq ' + cls + cyc + '" title="' + d + ' ' + MON3[m] + '"></div>';
+    }
+    html += '<div class="ym-row"><div class="ym-lbl">' + MON3[m] + '</div><div class="ym-cells">' + cells + '</div></div>';
+  }
+  el.innerHTML = html;
+}
+
+/* ---------- ИТОГИ ГОДА ---------- */
+let sumYear = new Date().getFullYear();
+function yearSumShift(n) { sumYear += n; renderYear(); }
+function ysSet(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
+function renderYear() {
+  if (!document.getElementById('yearBody')) return;
+  const lbl = document.getElementById('yearSumLbl'); if (lbl) lbl.textContent = sumYear;
+  const y = String(sumYear);
+  let steps = 0, bestVal = 0, bestDay = '—';
+  for (const k in (state.steps || {})) {
+    if (!k.startsWith(y)) continue;
+    steps += state.steps[k];
+    if (state.steps[k] > bestVal) { bestVal = state.steps[k]; bestDay = fmtShort(k); }
+  }
+  const ws = (state.workouts || []).filter(w => w.d && w.d.startsWith(y));
+  const wmins = ws.reduce((s, w) => s + (w.mins || 0), 0);
+  const wfeel = ws.length ? (ws.reduce((s, w) => s + (w.feel || 0), 0) / ws.length).toFixed(1) : '—';
+  let tasks = 0;
+  for (const k in (state.dayTasks || {})) {
+    if (!k.startsWith(y)) continue;
+    (state.dayTasks[k] || []).forEach(t => { if (t.done) tasks++; });
+  }
+  const nowK = todayKey();
+  let full = 0, somecnt = 0;
+  for (const k in (state.entries || {})) {
+    if (!k.startsWith(y) || k > nowK) continue;
+    const p = dayPercent(k);
+    if (p >= 0.999) full++; else if (p > 0) somecnt++;
+  }
+  const sums = {}; let total = 0;
+  for (const k in (state.expenses || {})) {
+    if (!k.startsWith(y)) continue;
+    (state.expenses[k] || []).forEach(e => { sums[e.cat] = (sums[e.cat] || 0) + e.amt; total += e.amt; });
+  }
+  const top = Object.keys(sums).sort((a, b) => sums[b] - sums[a]).slice(0, 6);
+  ysSet('ysSteps', steps.toLocaleString('ru-RU'));
+  ysSet('ysWork', ws.length ? ws.length + ' · ' + wmins + ' мин' : '0');
+  ysSet('ysTasks', tasks);
+  ysSet('ysFull', full + (somecnt ? ' · ещё ' + somecnt + ' с отметками' : ''));
+  ysSet('ysMoney', total ? fmtMoney(total) : '—');
+  ysSet('ysBest', bestVal ? bestVal.toLocaleString('ru-RU') + ' · ' + bestDay : '—');
+  ysSet('ysFeel', wfeel);
+  const cats = document.getElementById('ysCats');
+  if (cats) cats.innerHTML = top.length ? top.map(c => {
+    const p = Math.round(sums[c] / total * 100);
+    return '<div class="ys-cat"><span class="dot" style="background:' + catColor(c) + '"></span>' +
+      '<span class="ys-name">' + esc(c) + '</span><span class="ys-val">' + fmtMoney(sums[c]) + ' · ' + p + '%</span></div>';
+  }).join('') : '<div class="note">Трат за этот год пока не записано.</div>';
+}
+
+/* ---------- ГРАФИК ЗАМЕРОВ ---------- */
+function renderMeasureChart() {
+  const el = document.getElementById('measChart'); if (!el) return;
+  const note = document.getElementById('measChartNote');
+  const ms = (measMonths() || []).filter(mk => {
+    const r = (state.body.measures || {})[mk] || {};
+    return r.weight != null || r.waist != null;
+  });
+  if (ms.length < 2) {
+    el.innerHTML = '';
+    if (note) note.style.display = '';
+    return;
+  }
+  if (note) note.style.display = 'none';
+  const W = 660, H = 260, L = 48, Rp = 14, T = 18, B = 34;
+  const iw = W - L - Rp, ih = H - T - B;
+  const wv = ms.map(mk => state.body.measures[mk].weight).filter(v => v != null);
+  const tv = ms.map(mk => state.body.measures[mk].waist).filter(v => v != null);
+  const wmin = Math.min.apply(null, wv) - 1, wmax = Math.max.apply(null, wv) + 1;
+  const tmin = Math.min.apply(null, tv) - 2, tmax = Math.max.apply(null, tv) + 2;
+  const xAt = i => L + (ms.length === 1 ? iw / 2 : i * iw / (ms.length - 1));
+  const yW = v => T + ih * (1 - (v - wmin) / (wmax - wmin));
+  const yT = v => T + ih * (1 - (v - tmin) / (tmax - tmin));
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+  for (let g = 0; g <= 4; g++) {
+    const yy = T + ih * g / 4;
+    svg += '<line x1="' + L + '" y1="' + yy + '" x2="' + (W - Rp) + '" y2="' + yy + '" stroke="#c9c3b4" stroke-width="1" stroke-dasharray="4 5" opacity="0.5"/>';
+    svg += '<text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#8a8578">' + (wmax - (wmax - wmin) * g / 4).toFixed(0) + '</text>';
+  }
+  function pathFor(field, yF) {
+    let d = '', pen = false;
+    ms.forEach((mk, i) => {
+      const v = state.body.measures[mk][field];
+      if (v == null) { pen = false; return; }
+      d += (pen ? ' L' : ' M') + xAt(i).toFixed(1) + ' ' + yF(v).toFixed(1);
+      pen = true;
+    });
+    return d;
+  }
+  svg += '<path d="' + pathFor('waist', yT) + '" fill="none" stroke="#ffb347" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>';
+  svg += '<path d="' + pathFor('weight', yW) + '" fill="none" stroke="#ff5f8f" stroke-width="3" stroke-linecap="round"/>';
+  ms.forEach((mk, i) => {
+    const r = state.body.measures[mk];
+    if (r.weight != null) svg += '<circle cx="' + xAt(i).toFixed(1) + '" cy="' + yW(r.weight).toFixed(1) + '" r="4.5" fill="#ff5f8f"><title>Вес: ' + r.weight + ' кг (' + MON3[+mk.split('-')[1] - 1] + ' ' + mk.slice(0, 4) + ')</title></circle>';
+    if (r.waist != null) svg += '<circle cx="' + xAt(i).toFixed(1) + '" cy="' + yT(r.waist).toFixed(1) + '" r="3.5" fill="#ffb347"><title>Талия: ' + r.waist + ' см</title></circle>';
+    svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#8a8578">' + MON3[+mk.split('-')[1] - 1] + '</text>';
+  });
+  svg += '</svg>';
+  el.innerHTML = svg;
+}
+
+/* ---------- ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ (JSONBin) ---------- */
+const SYNC_CFG = 'yanaCabinet_syncCfg';
+function syncCfg(){ try{ const r=localStorage.getItem(SYNC_CFG); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function syncStatus(msg){ const el=document.getElementById('syncStatus'); if(el) el.textContent = msg; }
+function renderSyncUI(){
+  const cfg = syncCfg();
+  const inp = document.getElementById('syncKeyInput');
+  if(inp && document.activeElement !== inp) inp.value = cfg ? (cfg.bin + ':' + cfg.key) : '';
+  const when = state.updatedAt ? new Date(state.updatedAt).toLocaleString('ru-RU') : 'ещё не было';
+  syncStatus(cfg ? ('Подключено ✓ Последнее обновление данных: ' + when) : 'Облако не подключено — данные живут только в этом браузере.');
+}
+function parseSyncKey(v){
+  const p = (v||'').trim().split(':').map(x => x.trim());
+  return (p.length === 2 && p[0] && p[1]) ? { bin: p[0], key: p[1] } : null;
+}
+function connectCloud(){
+  const cfg = parseSyncKey(document.getElementById('syncKeyInput').value);
+  if(!cfg){ syncStatus('Не разобрала ключ — нужен формат BIN_ID:КЛЮЧ'); return; }
+  localStorage.setItem(SYNC_CFG, JSON.stringify(cfg));
+  renderSyncUI();
+  cloudPull(true);
+}
+function disconnectCloud(){ localStorage.removeItem(SYNC_CFG); renderSyncUI(); }
+async function cloudPush(manual){
+  const cfg = syncCfg(); if(!cfg) return;
+  try{
+    state.updatedAt = Date.now();
+    const res = await fetch('https://api.jsonbin.io/v3/b/' + cfg.bin, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': cfg.key },
+      body: JSON.stringify(state)
+    });
+    if(res.ok){ syncStatus((manual ? 'Отправлено в облако ✓ ' : 'Облако обновлено ✓ ') + new Date().toLocaleTimeString('ru-RU')); }
+    else { syncStatus('Облако не приняло запись (код ' + res.status + '). Проверь ключ.'); }
+  }catch(e){ syncStatus('Нет связи с облаком: ' + e.message); }
+}
+async function cloudPull(manual){
+  const cfg = syncCfg(); if(!cfg) return;
+  try{
+    const res = await fetch('https://api.jsonbin.io/v3/b/' + cfg.bin + '/latest', { headers: { 'X-Master-Key': cfg.key } });
+    if(!res.ok){ syncStatus('Облако недоступно (код ' + res.status + ').'); return; }
+    const j = await res.json();
+    const rec = j && j.record;
+    if(rec && rec.habits && rec.entries){
+      const remoteTime = rec.updatedAt || 0, localTime = state.updatedAt || 0;
+      if(remoteTime > localTime){
+        state = rec; migrateState(); save(); renderAll();
+        syncStatus('Забрано из облака ✓ там данные были новее.');
+      } else if(remoteTime < localTime || manual){
+        await cloudPush();
+      } else {
+        syncStatus('Облако и это устройство совпадают ✓');
+      }
+    } else {
+      await cloudPush();
+      syncStatus('Облако было пустым — записала туда текущие данные ✓');
+    }
+  }catch(e){ syncStatus('Нет связи с облаком: ' + e.message); }
+}
+let pushTimer = null;
+function schedulePush(){ if(!syncCfg()) return; clearTimeout(pushTimer); pushTimer = setTimeout(() => cloudPush(), 4000); }
+function cloudAuto(){ if(syncCfg()) cloudPull(); }
+</script>
+</body>
+</html>
